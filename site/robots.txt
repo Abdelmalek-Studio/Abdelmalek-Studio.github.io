@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-# بعد تحديد الدومين شغّل: node tools/seo.js --repo اسم-المستودع  (أو --domain https://YOUR-DOMAIN) وهيضيف canonical وsitemap وسطر Sitemap هنا
+
+Sitemap: https://abdelmalek-studio.github.io/sitemap.xml
