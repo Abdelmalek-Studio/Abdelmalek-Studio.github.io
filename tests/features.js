@@ -62,7 +62,7 @@ const srv = http.createServer((q, r) => {   // سيرفر ثابت: الموقع
   await p.click('[data-fu="إنشاء الشخصيات"]'); T("prompts category filter works", await cards(p) === inSec("prompts", i => i.category === "إنشاء الشخصيات") && await p.locator(".pcard").count() === await cards(p));
   // توافق العناصر القديمة: بيانات من غير price/category (tag بس)
   const legacy = JSON.parse(JSON.stringify(D)); legacy.sections.forEach(s => s.items.forEach(i => { delete i.price; delete i.category; }));
-  const pl = await mk(); await pl.route("**/data/data.js", r => r.fulfill({contentType: "text/javascript", body: "window.STUDIO_DATA=" + JSON.stringify(legacy) + ";"}));
+  const pl = await mk(); await pl.route("**/data/data.js*", r => r.fulfill({contentType: "text/javascript", body: "window.STUDIO_DATA=" + JSON.stringify(legacy) + ";"}));
   await pl.goto(BASE + "#s=vector&p=" + encodeURIComponent("مدفوع")); await pl.waitForSelector("#tabs .chip", {state: "attached"});
   T("legacy items (tag only) still filter by price inside a tools section", await cards(pl) === inSec("vector", i => price(i) === "مدفوع") && pl.errs.length === 0);
   await pl.goto(BASE + "#s=prompts"); await pl.waitForSelector("#tabs .chip", {state: "attached"});
@@ -170,7 +170,7 @@ const srv = http.createServer((q, r) => {   // سيرفر ثابت: الموقع
   p = await mk(); const news = JSON.parse(JSON.stringify(D)); news.sections.forEach(s => s.items.forEach(i => { delete i.added; }));   // تواريخ العناصر الحقيقية بتتشال عشان الاختبار يتحكم في التواريخ
   news.sections[2].items[0].added = "2026-11-05"; news.sections[2].items[1].added = "2026-11-01";
   news.updates = [{id: "upd-1", date: "2026-11-05", title: "أدوات جديدة <b>x</b>", text: "تفاصيل", items: [news.sections[3].items[0].id, "itm-gone"]}, {date: "bad", title: "x"}];
-  await p.route("**/data/data.js", r => r.fulfill({contentType: "text/javascript", body: "window.STUDIO_DATA=" + JSON.stringify(news) + ";"}));
+  await p.route("**/data/data.js*", r => r.fulfill({contentType: "text/javascript", body: "window.STUDIO_DATA=" + JSON.stringify(news) + ";"}));
   await p.goto(BASE); await p.waitForSelector("#tabs .chip", {state: "attached"});
   T("«what's new» chip appears only when data exists (home stays clean)", await p.locator("#tabs .newchip").count() === 1);
   await p.click("#tabs .newchip"); await p.waitForSelector("#whatsnew");
