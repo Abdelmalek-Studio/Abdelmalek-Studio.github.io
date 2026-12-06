@@ -20,8 +20,8 @@ body{background-image:none}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
     linear-gradient(90deg,rgba(0,0,0,.78) 0,rgba(0,0,0,.3) 14%,transparent 30%,transparent 70%,rgba(0,0,0,.3) 86%,rgba(0,0,0,.78) 100%),
-    radial-gradient(90vw 95vh at 50% -12%,hsl(var(--h) 95% 50%/.92),hsl(var(--h) 92% 42%/.45) 42%,hsl(var(--h) 90% 36%/.12) 66%,transparent 80%),
-    radial-gradient(55vw 50vh at 50% 108%,hsl(var(--h) 88% 42%/.28),transparent 72%),
+    radial-gradient(90vw 95vh at 50% -12%,hsl(var(--h) 95% 50%/.38),hsl(var(--h) 92% 42%/.20) 42%,hsl(var(--h) 90% 36%/.08) 66%,transparent 80%),
+    radial-gradient(55vw 50vh at 50% 108%,hsl(var(--h) 88% 42%/.16),transparent 72%),
     radial-gradient(36vw 40vh at 100% 55%,color-mix(in srgb,var(--accent2) 22%,transparent),transparent 72%),
     linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.34))}
 /* الشادو في الاتجاهات: تعتيم على الجنبين والأطراف، وتوهّج لون الهوية في النص فوق (زي أدوات Image to Prompts) */
@@ -154,6 +154,17 @@ section.sec + section.sec{margin-top:34px}
 /* الصفحة لازم تكون طويلة كفاية عشان الشريط يوصل لفوق حتى مع قسم قصير (3 كروت مثلًا) */
 #content{min-height:calc(100vh - 260px)}
 
+/* بلاطات البرامج في قسم الكورسات: أيقونة كبيرة واسم الكورسات تحتها — الضغط بيفلتر القسم */
+.apptiles{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0 22px}
+.apptile{flex:0 1 150px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 12px 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:inherit;color:var(--text);transition:.2s}
+.apptile img{width:72px;height:72px;border-radius:16px;box-shadow:0 10px 22px -10px rgba(0,0,0,.6)}
+.apptile .at{font-size:14px;font-weight:800;line-height:1.3;text-align:center}
+.apptile .an{font-size:11.5px;font-weight:700;color:var(--muted)}
+.apptile .asoon{font-size:11px;font-weight:700;color:#eab308;background:rgba(253,199,19,.13);border-radius:999px;padding:2px 10px}
+.apptile:hover:not(:disabled),.apptile:focus-visible:not(:disabled){border-color:hsl(var(--h,40) 88% 62%/.7);box-shadow:0 16px 34px -18px hsl(var(--h,40) 92% 55%/.65);transform:translateY(-2px);outline:none}
+.apptile:disabled{cursor:default;opacity:.62}
+@media(max-width:560px){.apptiles{gap:10px;margin:14px 0 18px}.apptile{flex:1 1 calc(50% - 10px);max-width:170px;padding:14px 10px 12px}.apptile img{width:58px;height:58px}}
+
 /* أزرار الكارت (قلب / مشاركة / إبلاغ) على شاشات اللمس: نفس الشكل، بس منطقة الضغط أكبر (~42px) عشان الضغط الغلط يقل */
 @media(pointer:coarse){.favbtn::after,.sharebtn::after,.reportbtn::after{content:"";position:absolute;inset:-3px}}
 
@@ -161,7 +172,7 @@ section.sec + section.sec{margin-top:34px}
    السبب الحقيقي لتقل التمرير على الموبايل: كل كارت فيه 3 أزرار دايرية بـ backdrop-filter (blur) = حوالي 440 طبقة blur
    بتتحسب في كل فريم أثناء التمرير. الشكل ثابت تقريبًا من غير blur لأن خلفية الزرار شبه معتمة أصلًا. */
 .favbtn,.sharebtn,.reportbtn,.pcopy{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(var(--bg-rgb),.9)}
-.play{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(12,12,16,.72)}
+
 
 @media(max-width:560px){
   /* هيدر وشريط التابات اللاصقين: خلفية معتمة بدل blur بيتعاد حسابه مع كل حركة تمرير */
@@ -174,9 +185,6 @@ section.sec + section.sec{margin-top:34px}
   #brandName{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   /* بانر القسم: رسمة الغلاف كانت بتتداخل مع النص، فبتبقى خلفية خافتة والنص فوقها واضح */
   .sec-cover{opacity:.3}
-  /* زر الإبلاغ كان واخد سطر لوحده تحت الكارت: بنحطه جنب القلب والمشاركة فالكارت يقصر */
-  .reportbtn{top:10px;bottom:auto;inset-inline-end:94px}
-  .cwrap:has(.reportbtn) .card{padding-bottom:16px}
 }
 
 /* ---------- لوجو الموقع جنب العنوان (كل الشاشات) ----------
@@ -216,13 +224,8 @@ section.sec + section.sec{margin-top:34px}
   .meta{gap:6px}
   .kind,.badge{font-size:10.5px;line-height:16px}
   .badge{padding:2px 9px}   /* line-height أرقام صحيحة: عشان ارتفاع الكروت ميبقاش كسري والمسافات بينها تفضل 12px بالظبط */
-  .favbtn,.sharebtn{width:34px;height:34px;top:8px}
-  .favbtn{inset-inline-end:8px}.sharebtn{inset-inline-end:48px}
-  .reportbtn{top:8px;width:34px;height:34px;inset-inline-end:88px}
-  .cwrap .card .meta{padding-inline-end:0}
-  .cwrap:has(.sharebtn) .card .meta{padding-inline-end:0}
-  .cwrap:has(.sharebtn) .card{padding-top:48px}
-  .cwrap:has(.sharebtn) .card .meta{position:absolute;top:13px;inset-inline-start:14px;inset-inline-end:130px}
+  .favbtn,.sharebtn,.reportbtn{width:34px;height:34px}
+  .acts{gap:7px}
   .grid{gap:12px}
   .ficon{width:24px;height:24px;border-radius:7px}
 
@@ -302,9 +305,10 @@ section.sec + section.sec{margin-top:34px}
   .grid .lcard p{display:block!important;overflow:visible!important}   /* موبايل: الوصف كامل زي الديسكتوب */
   .grid .vcard h3{min-height:0}
   .grid .vcard p,.grid .vcard .meta,.grid .vcard .go{display:none}
-  .grid .cwrap .pcard{padding-bottom:56px}
+  .grid .cwrap .pcard{padding-bottom:0}
   .grid .pcard .pthumb{aspect-ratio:4/3}
-  .grid .pcard .go,.grid .pcard .pcopy{display:none}
+  .grid .pcard .go{display:none}
+  .grid .cwrap .pcopy{display:none}
   .grid .card .meta{position:static!important;display:flex;flex-wrap:wrap;gap:4px;font-size:11px;margin:0}
   .grid .card .meta .badge{position:static!important}
   .grid .pcard p{-webkit-line-clamp:2}
@@ -365,7 +369,7 @@ section.sec + section.sec{margin-top:34px}
 
 /* ===== المقاسات: نفس التصميم، والأحجام والأعمدة بتكبر مع الشاشة ===== */
 @media(min-width:561px){
-  .grid,.fgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .grid,.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
   #tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 }
@@ -392,11 +396,11 @@ section.sec + section.sec{margin-top:34px}
   .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(min-width:1200px){
-  .grid,.fgrid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  .grid,.fgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 @media(min-width:1600px){
-  .grid,.fgrid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+  .grid,.fgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 }
 :root[data-theme="light"] .cgroup{background:rgba(246,244,238,.94)!important;border-color:var(--line)!important;box-shadow:none}
 
@@ -470,8 +474,6 @@ html:not(.ready) #tabs .chip:nth-child(6){animation-delay:.3s}
 
 /* كارت اللينك: شريط علوي ثابت للشارة والأزرار، وتحته اللوجو والاسم وسطر وصف واحد (بنفس خصوصية قواعد .grid .card عشان تغلّبها) */
 .grid .lcard{padding-top:52px}
-.cwrap:has(.reportbtn) .lcard{padding-bottom:16px}
-.cwrap:has(.lcard) .reportbtn{top:9px;bottom:auto;inset-inline-end:93px}
 .grid .lcard h3{display:flex;align-items:center;gap:10px;min-height:0;-webkit-line-clamp:1}
 .lcard h3 .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grid .lcard .ficon{width:30px;height:30px;border-radius:9px}
@@ -479,7 +481,6 @@ html:not(.ready) #tabs .chip:nth-child(6){animation-delay:.3s}
 
 @media(max-width:560px){
   .pbadge{top:12px;inset-inline-start:12px;font-size:10.5px;padding:1px 9px}
-  .cwrap:has(.lcard) .reportbtn{top:8px;inset-inline-end:88px}
 }
 
 /* ===== صورة الملف الشخصي — مكان واحد بس للإطار والمقاسات =====
@@ -501,3 +502,22 @@ html:not(.ready) #tabs .chip:nth-child(6){animation-delay:.3s}
   body.inner #tabs .chip:not(.newchip)::after{content:none}
   body.inner #tabs .chip.newchip{grid-column:1 / -1;min-height:40px!important;flex-direction:row!important}
 }
+
+/* ===== شيبس «آخر الإضافات»: خفيفة وثانوية (إطار بس) عشان الرئيسية تفضل نضيفة والستة الرئيسية هما اللي في الصدارة ===== */
+#tabs .chip.newchip{min-height:46px!important;flex-direction:row!important;gap:8px!important;font-size:14px!important;font-weight:800!important;background:transparent!important;color:var(--text)!important;border:1.5px solid color-mix(in srgb,#FDC713 65%,transparent)!important;box-shadow:none!important}
+:root[data-theme="light"] #tabs .chip.newchip{background:#fff!important;color:var(--ink)!important}
+#tabs .chip.newchip.on{background:var(--grad)!important;color:var(--ink)!important;border-color:transparent!important}
+
+/* ---------- كروت موحّدة: 3 في الصف على الشاشات الكبيرة، وكل الكروت بنفس الارتفاع (حتى لو الوصف ناقص)، وخلفية أنضف وأوضح ---------- */
+.grid{grid-template-columns:repeat(4,1fr);align-items:stretch}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.grid>.cwrap{height:100%}
+.cwrap>.card{flex:1;border-top-color:var(--line);background:linear-gradient(180deg,var(--card2),var(--card) 62%)}
+.cwrap>.card:hover,.cwrap>.card:focus-visible{border-color:hsl(var(--h,40) 85% 60%/.6);box-shadow:0 18px 40px -22px hsl(var(--h,40) 90% 55%/.55)}
+.grid .card p{color:color-mix(in srgb,var(--text) 74%,var(--muted))}
+.grid .lcard p{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+
+/* ---------- الخانة الرئيسية المضغوطة: نفس ألوان التوهّج اللي في الخلفية (hue بتاع القسم) بدل الألوان الثابتة ---------- */
+#tabs .chip.on{background:hsl(var(--h,40) 90% 55%/.22)!important;color:#fff!important;box-shadow:inset 0 0 0 2px hsl(var(--h,40) 90% 60%/.95),0 12px 28px -14px hsl(var(--h,40) 95% 55%/.6)!important}
+:root[data-theme="light"] #tabs .chip.on{background:hsl(var(--h,40) 90% 55%/.16)!important;color:hsl(var(--h,40) 80% 30%)!important;box-shadow:inset 0 0 0 2px hsl(var(--h,40) 90% 55%)!important}

@@ -4,6 +4,9 @@
    يعني لو كتب «Background Removal» بنعرض أي أداة وصفها فيه «إزالة الخلفية» حتى لو الكلمة مش في اسمها.
    لإضافة مجموعة جديدة: أضف عنصر جديد في SYN. الحروف بتتوحّد تلقائيًا (أ/إ/ا، ة/ه، ى/ي). */
 const SYN = [
+  {label: "كورسات يوتيوب (Courses)", q: "كورسات",
+   match: ["كورس", "كورسات", "دورة", "دورات", "تعلم", "تعليم", "بلايليست", "playlist", "course", "courses", "tutorial", "درس", "دروس"],
+   find: ["كورس", "دورة", "بلايليست", "تعلم", "course", "tutorial"]},
   {label: "إزالة الخلفية (Background Removal)", q: "إزالة الخلفية",
    match: ["إزالة الخلفية", "ازالة خلفية", "حذف الخلفية", "قص الخلفية", "تفريغ الخلفية", "background removal", "remove background", "remove bg", "removebg", "background remover", "bg remover", "cutout"],
    find: ["إزالة الخلفية", "إزالة خلفية", "remove.bg", "clipdrop"]},

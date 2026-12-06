@@ -31,8 +31,15 @@ function cardHTML(it, idx){
   const isChannel = /youtube\.com\/(@|channel\/|c\/|user\/)/i.test(String(it.url));
   const label = it.type === "file" ? "تحميل / فتح ↗" : it.type === "video" ? "مشاهدة على يوتيوب ↗" : isChannel ? "افتح القناة ↗" : "افتح الموقع ↗";
   if (vid) {
-    const thumb = `<div class="thumb"><img src="${esc(ytThumb(it.url))}" data-fallback="${esc(ytThumb(it.url, "hqdefault"))}" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></div>`;
+    const thumb = `<div class="thumb"><img src="${esc(ytThumb(it.url))}" data-fallback="${esc(ytThumb(it.url, "hqdefault"))}" alt="" loading="lazy"></div>`;
     return `<a class="card vcard" data-id="${esc(it.id || "")}"${it.autoTitle ? ` data-yt="${esc(vid)}"` : ""} href="${esc(safeUrl(it.url))}"${blank(it.url)}>${thumb}${tag}
+      <h3>${esc(it.title)}</h3>${it.desc ? `<p>${esc(it.desc)}</p>` : ""}<span class="go">${label}</span></a>`;
+  }
+
+  /* كورس/بلايليست (لينك يوتيوب من غير معرف فيديو): نفس شكل كارت الفيديو لكن بصورة مصغرة محفوظة في العنصر */
+  if (it.type === "video" && safeImg(it.image)) {
+    const thumb = `<div class="thumb"><img src="${esc(safeImg(it.image))}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>`;
+    return `<a class="card vcard" data-id="${esc(it.id || "")}" href="${esc(safeUrl(it.url))}"${blank(it.url)}>${thumb}${tag}
       <h3>${esc(it.title)}</h3>${it.desc ? `<p>${esc(it.desc)}</p>` : ""}<span class="go">${label}</span></a>`;
   }
 

@@ -48,7 +48,7 @@ let DATA = null;
   const base = L.clone(D0); const s2 = base.sections.find(s => s.items.filter(i => i.type === "link").length >= 8 && !/مجاني|مدفوع|صور|لوجو/.test(s.title)), I = s2.items.filter(i => i.type === "link");
   Object.assign(I[0], {title: "AAA-one", tag: "مجاني", price: "", category: ""});               // السعر اتفضّى صراحةً: tag القديم لازم ميرجعش
   Object.assign(I[1], {title: "BBB-two", tag: "مدفوع", price: "مجاني"});                           // price أقوى من tag
-  Object.assign(I[2], {title: "CCC-three", tag: "صور", category: "لوجو"});                          // category أقوى من tag
+  Object.assign(I[2], {title: "CCC-three", tag: "صور", price: "مجاني", category: "لوجو"});                          // category أقوى من tag
   Object.assign(I[3], {title: "DDD-four"}); delete I[3].price; delete I[3].category; I[3].tag = "مدفوع";   // قديم صرف: tag سعر
   Object.assign(I[4], {title: "EEE-five", tag: 5, price: "free"});                                  // قيم غريبة
   Object.assign(I[5], {title: "FFF-six", desc: "", tag: "مجاني محدود", price: "مجاني محدود", category: "ادوات"});

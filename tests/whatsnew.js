@@ -1,8 +1,9 @@
 /* آخر الإضافات: بيانات محلية فقط، تجميع بالتاريخ، ملاحظات، مراجع، تنظيف البيانات الغريبة، أمان. التشغيل: node tests/whatsnew.js */
 const L = require("./lib"), H = L.harness("whatsnew"), {T} = H;
 const D0 = L.loadData(L.path.join(L.SITE_DIR, "data/data.js")); let DATA = null;
+D0.sections.forEach(s => s.items.forEach(i => { delete i.added; }));   // تواريخ الإضافات الحقيقية بتتشال: الاختبار بيتحكم في التواريخ بنفسه
 (async () => {
-  const env = await H.start({"/Abdelmalek-Studio/data/data.js": (q, r) => { if (!DATA) return false; r.writeHead(200, {"content-type": "text/javascript"}); r.end(L.dataJs(DATA)); return true; }});
+  const env = await H.start({"/Abdelmalek-Studio/data/data.js": (q, r) => { r.writeHead(200, {"content-type": "text/javascript"}); r.end(L.dataJs(DATA || D0)); return true; }});
   const open = async (d, hash = "") => { DATA = d; const p = await env.mk(); await p.goto(env.BASE + hash); await p.waitForSelector("#tabs .chip, .empty"); await p.waitForTimeout(350); return p; };
   const it = (si, k) => D0.sections[si].items[k];
   const mk = f => { const d = L.clone(D0); f(d); return d; };

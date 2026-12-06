@@ -55,6 +55,7 @@ if (!domain) {
 const sameAs = (S.socials || []).map(s => s.url).filter(u => /^https:\/\//i.test(u) && !/wa\.me|whatsapp/i.test(u));
 const graph = [
   {"@type": "WebSite", "name": S.nameEn || S.name, "alternateName": S.name, "inLanguage": "ar", "description": S.tagline || "", ...(domain ? {"url": domain} : {})},
+  {"@type": "Organization", "name": S.nameEn || S.name, ...(domain ? {"url": domain, "logo": {"@type": "ImageObject", "url": domain + "assets/img/icon-512.png", "width": 512, "height": 512}} : {})},
   {"@type": "Person", "name": S.owner || S.name, "jobTitle": "Graphic Designer", ...(domain ? {"url": domain} : {}), "sameAs": sameAs}
 ];
 const jsonld = `<script type="application/ld+json">${JSON.stringify({"@context": "https://schema.org", "@graph": graph}).replace(/</g, "\\u003c")}</script>`;

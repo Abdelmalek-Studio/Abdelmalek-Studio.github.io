@@ -167,7 +167,8 @@ const srv = http.createServer((q, r) => {   // سيرفر ثابت: الموقع
   await p.goto(BASE); await p.waitForSelector("#tabs .chip", {state: "attached"}); await p.click("#favnav"); await p.click("[data-favback]"); T("back-to-site from favorites", await p.locator("#favorites").count() === 0 && await cards(p) === homeN(D));
 
   /* ---------- 7) آخر الإضافات ---------- */
-  p = await mk(); const news = JSON.parse(JSON.stringify(D)); news.sections[2].items[0].added = "2026-11-05"; news.sections[2].items[1].added = "2026-11-01";
+  p = await mk(); const news = JSON.parse(JSON.stringify(D)); news.sections.forEach(s => s.items.forEach(i => { delete i.added; }));   // تواريخ العناصر الحقيقية بتتشال عشان الاختبار يتحكم في التواريخ
+  news.sections[2].items[0].added = "2026-11-05"; news.sections[2].items[1].added = "2026-11-01";
   news.updates = [{id: "upd-1", date: "2026-11-05", title: "أدوات جديدة <b>x</b>", text: "تفاصيل", items: [news.sections[3].items[0].id, "itm-gone"]}, {date: "bad", title: "x"}];
   await p.route("**/data/data.js", r => r.fulfill({contentType: "text/javascript", body: "window.STUDIO_DATA=" + JSON.stringify(news) + ";"}));
   await p.goto(BASE); await p.waitForSelector("#tabs .chip", {state: "attached"});
@@ -206,7 +207,7 @@ const srv = http.createServer((q, r) => {   // سيرفر ثابت: الموقع
   await a.goto(A); await a.waitForSelector(".item");
   const saveDl = async sel => { const [d] = await Promise.all([a.waitForEvent("download"), a.click(sel)]); const f = path.join(tmp, "o" + Math.random() + ".txt"); await d.saveAs(f); return fs.readFileSync(f, "utf8"); };
   const parse = t => JSON.parse(t.replace(/^\/\*[\s\S]*?\*\/\s*/, "").replace(/^window\.STUDIO_DATA\s*=\s*/, "").replace(/;\s*$/, ""));
-  T("admin: section counts shown (" + D.sections.length + " sections)", await a.locator(".seccount").count() === D.sections.length && /148/.test(await a.innerText("#totals")));   // تغيير مقصود: الفيديو الرابع خلى الإجمالي 148
+  T("admin: section counts shown (" + D.sections.length + " sections)", await a.locator(".seccount").count() === D.sections.length && new RegExp(String(D.sections.reduce((n, s) => n + s.items.length, 0))).test(await a.innerText("#totals")));   // الإجمالي بيتحسب من الداتا نفسها
   await a.fill("#asearch", "remove.bg"); const vis = await a.locator(".item:not(.upd):visible").count(); T("admin search filters items (+ info)", vis >= 1 && vis < 10 && /مطابق/.test(await a.innerText("#asearchinfo")), vis);
   await a.fill("#asearch", "zzzz"); T("admin search: no match message", /مفيش/.test(await a.innerText("#asearchinfo"))); await a.fill("#asearch", "");
   const n0 = await a.locator(".item:not(.upd)").count(); await a.locator('[data-act="dupitem"]').nth(2).click();

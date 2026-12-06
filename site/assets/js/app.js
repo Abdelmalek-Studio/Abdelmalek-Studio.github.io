@@ -31,10 +31,21 @@ const flat = [];
 const BRAND_HUE = 40, HUES = new Map(SECTIONS.map((s, i) => [s.id, Math.round((38 + i * 137.508) % 360)]));
 const hueOf = id => HUES.has(id) ? HUES.get(id) : BRAND_HUE;
 const hueStyle = id => ` style="--h:${hueOf(id)}"`;
-const cwrap = (it, extra = "") => { flat.push(it); const n = flat.length - 1; return `<div class="cwrap"${it.id && ITEMS.has(it.id) ? hueStyle(ITEMS.get(it.id).sec.id) : ""}>${cardHTML(it, n)}${it.id ? favBtn(it) : ""}${shareBtn(it)}${reportBtn(it)}${copyBtn(it, n)}${extra}</div>`; };
+const cwrap = (it, extra = "") => { flat.push(it); const n = flat.length - 1; const acts = (it.id ? favBtn(it) : "") + shareBtn(it) + reportBtn(it) + copyBtn(it, n); return `<div class="cwrap"${it.id && ITEMS.has(it.id) ? hueStyle(ITEMS.get(it.id).sec.id) : ""}>${cardHTML(it, n)}${acts || extra ? `<div class="acts">${acts}${extra}</div>` : ""}</div>`; };
 
 // ترتيب الأسعار: مجاني ← مجاني محدود ← (من غير سعر) ← مدفوع. العناصر اللي مش روابط (Prompt / فيديو / ملف) بتفضل الأول بترتيبها زي ما هو، فروابط زي MeiGen متسبقش البرومبتات
 const priceRank = it => { if (it.type !== "link") return -1; const t = priceOf(it); return t === "مجاني" ? 0 : t === "مجاني محدود" ? 1 : t === "مدفوع" ? 3 : 2; };
+
+/* بلاطات البرامج (للأقسام اللي فيها apps): أيقونة البرنامج الكبيرة وتحتها اسم الكورسات — الضغط بيفلتر القسم على تصنيف البرنامج */
+const appTilesHTML = sec => `<div class="apptiles">${sec.apps.map(a => {
+  const n = (sec.items || []).filter(it => categoryOf(it) === a.cat).length;
+  const label = a.label || a.cat;
+  return `<button type="button" class="apptile"${a.soon ? " disabled" : ` data-appcat="${esc(a.cat)}"`} aria-label="${esc(label)}">
+    <img src="${esc(safeImg(a.icon))}" alt="" width="72" height="72" loading="lazy">
+    <span class="at">${esc(label)}</span>
+    ${a.soon ? `<span class="asoon">قريبًا</span>` : `<span class="an">${n === 1 ? "كورس واحد" : n + " كورسات"}</span>`}
+  </button>`;
+}).join("")}</div>`;
 
 /* ---------------- البحث ----------------
    تطابق عنصر مع كلمة البحث: الكلمة نفسها، أو أي كلمة مرادفة ليها (إزالة الخلفية = Background Removal ...)
@@ -218,6 +229,7 @@ const MQ = matchMedia("(max-width:700px)"), isMobile = () => true;   // نفس �
 const GICON = {
   ai: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>`,
   edu: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg>`,
+  crs: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L2.5 8.5 12 13l9.5-4.5L12 4z"/><path d="M6 10.7v4.1c0 1.4 2.7 2.7 6 2.7s6-1.3 6-2.7v-4.1"/><path d="M21.5 8.5V14"/></svg>`,
   prm: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/><path d="M13.5 6l-3 12"/></svg>`,
   res: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg>`,
   tools: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>`,
@@ -227,20 +239,20 @@ const GICON = {
 const GROUPS = [
   ["ai", "الذكاء الاصطناعي", ["ai-images", "ai-video", "ai-both", "daily"]],
   ["edu", "الشروحات والتعليم", ["video"]],
+  ["crs", "كورسات مختارة بعناية", ["courses"]],
   ["prm", "البرومبتات", ["prompts"]],
-  ["res", "الاستوكات والموارد", ["images", "montage", "vector", "fonts", "files"]],
-  ["tools", "مواقع مهمة", ["sites", "motion", "ideas"]],
+  ["res", "الاستوكات والموارد", ["images", "montage", "vector", "fonts", "files", "sites", "motion", "ideas"]],
   ["me", "شغلي", ["work"]]
 ];
 let gsel = "";   // موبايل: التصنيف الرئيسي المفتوح (صفحة تصنيفاته الفرعية)
 const HOME_SECS = ["video", "prompts", "work"];
-const SLABEL = {images: "استوكات صور", montage: "فيديو وصوت ومونتاج", vector: "فيكتور وأيقونات", fonts: "خطوط", files: "ملفات للتحميل", "ai-both": "صور وفيديو AI", daily: "مساعدي AI اليومية", sites: "مواقع هتحتاجها", motion: "تحريك وموشن", ideas: "أفكار وتغذية بصرية", "ai-images": "صور AI", "ai-video": "فيديو AI"};
+const SLABEL = {images: "استوكات صور", montage: "فيديو وصوت ومونتاج", vector: "فيكتور وأيقونات", fonts: "خطوط", files: "ملفات للتحميل", "ai-both": "صور وفيديو AI", daily: "مساعد شخصي", sites: "مواقع هتحتاجها", motion: "تحريك وموشن", ideas: "أفكار وتغذية بصرية", "ai-images": "صور AI", "ai-video": "فيديو AI", courses: "كورسات مختارة بعناية"};
 const slabel = x => SLABEL[x.id] || x.title;   // الرئيسية على الموبايل: فيديوهات تعليمية + برومبتات + أدوات مميزة (الباقي من التصنيفات أو البحث)
 function mobileGroups(){
   const live = SECTIONS.filter(x => (x.items || []).length), used = new Set();
   const gs = GROUPS.map(([id, title, ids]) => { const secs = ids.map(i => live.find(x => x.id === i)).filter(Boolean); secs.forEach(x => used.add(x.id)); return {id, title, secs}; }).filter(g => g.secs.length);
-  const rest = live.filter(x => !used.has(x.id));   // أي قسم جديد مش متصنّف بيروح تحت «مواقع مهمة»
-  if (rest.length) { const t = gs.find(g => g.id === "tools"); if (t) t.secs.push(...rest); else gs.push({id: "tools", title: "مواقع مهمة", secs: rest}); }
+  const rest = live.filter(x => !used.has(x.id));   // أي قسم جديد مش متصنّف بيتضاف تحت «الاستوكات والموارد»
+  if (rest.length) { const t = gs.find(g => g.id === "res"); if (t) t.secs.push(...rest); else gs.push({id: "res", title: "الاستوكات والموارد", secs: rest}); }
   return gs;
 }
 const groupOf = id => mobileGroups().find(g => g.secs.some(x => x.id === id));
@@ -292,6 +304,15 @@ function render(animate){
   SECTIONS.forEach(sec => {
     if (!showSec(sec.id, term)) return;
     const items = (sec.items || []).filter(it => matches(sec, it, term) && matchPrice(it, fprice) && matchCat(it, fcat));
+    /* الأقسام اللي فيها بلاطات برامج (الكورسات): لما تدخل عليه من غير بحث ولا فلتر بتظهر الأيقونات الكبيرة بس — الكورسات بتظهر بعد اختيار برنامج */
+    if (sec.tilesOnly && !term && fcat === "all" && Array.isArray(sec.apps) && sec.apps.length) {
+      const cover0 = safeImg(sec.cover);
+      html += `<section class="sec" id="${esc(sec.id)}"${hueStyle(sec.id)}>
+        <header class="sec-head${cover0 ? " has-cover" : ""}">${cover0 ? `<img class="sec-cover" src="${esc(cover0)}" alt="" loading="lazy">` : ""}
+          <div class="sec-text"><h2>${esc(sec.title)}</h2>${sec.desc ? `<p>${esc(sec.desc)}</p>` : ""}</div>
+        </header>${appTilesHTML(sec)}</section>`;
+      return;
+    }
     if (!items.length) return;
     items.sort((a, b) => priceRank(a) - priceRank(b));
     const total = items.length, lim = homeMode ? ({prompts: Math.max(6, colsNow() * 2), work: Math.max(4, colsNow())})[sec.id] || 0 : 0;   // الرئيسية: أول 6 برومبتات + زرار «عرض الكل»
@@ -305,7 +326,7 @@ function render(animate){
   });
   const filtersOn = fprice !== "all" || fcat !== "all";
   parkBoxes();
-  $("#content").innerHTML = shown ? html : emptyHTML(term, filtersOn);
+  $("#content").innerHTML = (shown || html) ? html : emptyHTML(term, filtersOn);
   const q = $("#q").value.trim(), asec = active !== "all" ? SECTIONS.find(x => x.id === active) : null;
   const share = (term || filtersOn) && shown ? ` <button type="button" class="fchip sres" data-shareres>مشاركة النتائج</button>` : "";
   // لو بنبحث جوه قسم: نقول كام نتيجة جواه، وكام نتيجة تانية في باقي الأقسام (زرار يوسّع البحث لكل الأقسام)
@@ -504,6 +525,7 @@ $("#content").addEventListener("click", e => {
   if (hit("[data-qclear]")) { $("#q").value = ""; render(true); commit("replace"); $("#q").focus({preventScroll: true}); return; }
   if (hit("[data-clearall2]")) { clearAll(); return; }
   let b;
+  if ((b = hit("[data-appcat]"))) { fcat = b.dataset.appcat; render(false); commit("replace"); return; }
   if ((b = hit("[data-q]"))) { $("#q").value = b.dataset.q; render(true); commit("replace"); return; }
   if ((b = hit("[data-sec]"))) { $("#q").value = ""; fprice = "all"; fcat = "all"; active = b.dataset.sec; renderTabs(); render(true); commit("push"); return; }
   if ((b = hit("[data-gchip]"))) { favGroup = b.dataset.gchip; gMode = ""; render(false); commit("replace"); return; }
