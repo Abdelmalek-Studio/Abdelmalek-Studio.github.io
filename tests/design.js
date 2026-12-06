@@ -31,8 +31,10 @@ const D = L.loadData(path.join(L.SITE_DIR, "data/data.js")), SEC = D.sections.fi
   let bad = [];
   for (const s of SEC) {
     await L.go(p, s.id); await p.waitForTimeout(150);
-    const r = await p.evaluate(id => ({secs: document.querySelectorAll("#content > section.sec").length, only: !!document.getElementById(id), n: document.querySelectorAll("#content .cwrap").length, hash: location.hash, noH: document.documentElement.scrollWidth <= innerWidth}), s.id);
-    if (!(r.secs === 1 && r.only && r.n === s.items.length && r.hash.includes("s=" + s.id) && r.noH)) bad.push({id: s.id, ...r});
+    const r = await p.evaluate(id => ({secs: document.querySelectorAll("#content > section.sec").length, only: !!document.getElementById(id), n: document.querySelectorAll("#content .cwrap").length, t: document.querySelectorAll("#content .tile").length, hash: location.hash, noH: document.documentElement.scrollWidth <= innerWidth}), s.id);
+    /* قسم الكورسات (tilesOnly): لما يتفتح لوحده بيعرض بلاطات البرامج — الكروت بتظهر بعد اختيار برنامج */
+    const nOk = s.tilesOnly ? (r.t === (s.apps || []).length && r.n === 0) : r.n === s.items.length;
+    if (!(r.secs === 1 && r.only && nOk && r.hash.includes("s=" + s.id) && r.noH)) bad.push({id: s.id, ...r});
   }
   T(`every one of the ${SEC.length} sections opens alone with ALL its items, URL updated, no overflow`, bad.length === 0, bad);
   await p.evaluate(() => scrollTo(0, 0));

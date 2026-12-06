@@ -304,8 +304,9 @@ function render(animate){
   SECTIONS.forEach(sec => {
     if (!showSec(sec.id, term)) return;
     const items = (sec.items || []).filter(it => matches(sec, it, term) && matchPrice(it, fprice) && matchCat(it, fcat));
-    /* الأقسام اللي فيها بلاطات برامج (الكورسات): لما تدخل عليه من غير بحث ولا فلتر بتظهر الأيقونات الكبيرة بس — الكورسات بتظهر بعد اختيار برنامج */
-    if (sec.tilesOnly && !term && fcat === "all" && Array.isArray(sec.apps) && sec.apps.length) {
+    /* الأقسام اللي فيها بلاطات برامج (الكورسات): لما تدخل عليه من غير بحث ولا فلتر بتظهر الأيقونات الكبيرة بس — الكورسات بتظهر بعد اختيار برنامج.
+       مع رابط مباشر لعنصر (#i=) أو فلتر سعر: بنعرض الكروت عشان العنصر المطلوب (أو نتايج الفلتر) تبان فعلاً */
+    if (sec.tilesOnly && !term && fcat === "all" && fprice === "all" && !focusId && Array.isArray(sec.apps) && sec.apps.length) {
       const cover0 = safeImg(sec.cover);
       html += `<section class="sec" id="${esc(sec.id)}"${hueStyle(sec.id)}>
         <header class="sec-head${cover0 ? " has-cover" : ""}">${cover0 ? `<img class="sec-cover" src="${esc(cover0)}" alt="" loading="lazy">` : ""}

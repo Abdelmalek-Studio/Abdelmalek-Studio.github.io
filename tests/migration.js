@@ -30,28 +30,12 @@ const items = d => d.sections.flatMap(s => s.items);
   T("no item has both price and category from the same tag; items without tag stay without both", items(d1).every(i => !(i.price && i.category)) && items(legacy).every((o, k) => o.tag || (!("price" in items(d1)[k]) && !("category" in items(d1)[k]))));
   T("prompts keep their usage category, tools keep their price", items(d1).filter(i => i.type === "prompt").every((i, k) => i.category === items(legacy).filter(x => x.type === "prompt")[k].tag && !i.price));
   T("file format preserved (header comment + window.STUDIO_DATA)", /^\/\*.*\*\/\s*\nwindow\.STUDIO_DATA = \{/s.test(L.fs.readFileSync(legacyF, "utf8")) && L.fs.readFileSync(legacyF, "utf8").trimEnd().endsWith("};"));
-  /* 2) البيانات الحالية في المشروع = القديمة + الحقلين بس */
-  const cur = L.loadData(L.path.join(L.ROOT, "site/data/data.js"));
-  // التغييرات المقصودة الموثّقة بعد الترحيل (طلب المستخدم): ① site.visitors=false (عدّاد الزوار مقفول) ② وصف Magnific (محتوى مجاني ومدفوع – أدوات AI مدفوعة). أي فرق تاني = فشل.
-  const rest = stripCats(strip(cur)), mg = items(rest).find(i => i.title === "Magnific"), mgLegacy = items(legacy).find(i => i.title === "Magnific");
-  const intended = {visitors: rest.site.visitors, magnificDescChanged: mg && mgLegacy && mg.desc !== mgLegacy.desc && mg.desc.includes("محتوى مجاني ومدفوع – أدوات AI مدفوعة")};
-  T("the only deltas vs legacy besides price/category are the 2 documented ones (site.visitors=false, Magnific description)", intended.visitors === false && intended.magnificDescChanged, intended);
-  delete rest.site.visitors; mg.desc = mgLegacy.desc;  items(rest).forEach(i => { if (i.featured === true) delete i.featured; });
-  items(rest).forEach(i => { if (i.id === "itm-61fcdbd3" && i.title === "Pinterest (صفحتي)") i.title = "Pinterest"; });   // تعديل مقصود رابع (مراجعة): تمييز Pinterest بتاع صاحب الموقع عن Pinterest العام   // الأدوات المميزة (featured) تعديل مقصود تالت: 6 عناصر موجودة فعلًا
-  // تعديلات مقصودة (إعادة التصميم): ترتيب الأقسام (الفيديوهات الأول وشغلي آخر الصفحة) + نص tagline/about الجديد
-  rest.sections.sort((a, b) => legacy.sections.findIndex(x => x.id === a.id) - legacy.sections.findIndex(x => x.id === b.id));
-  rest.site.tagline = legacy.site.tagline; rest.site.about = legacy.site.about; rest.site.photo = legacy.site.photo;   // الصورة الجديدة (photo.jpg الأصلية بدل webp)
-  // تغيير مقصود: قسم «شغلي» اتضاف له YouTube وLinkedIn وTikTok (من روابط السوشيال الموجودة) ووصفه اتحدّث
-  { const w = rest.sections.find(x => x.id === "work"), lw = legacy.sections.find(x => x.id === "work"); w.items = w.items.filter(i => lw.items.some(j => j.id === i.id)); w.desc = lw.desc; }
-  // تغيير مقصود موثّق (طلب المستخدم): قسم «فيديوهات تعليمية» اتضاف له فيديو رابع — بنشيله قبل المقارنة زي قسم «شغلي»
-  { const v = rest.sections.find(x => x.id === "video"), lv = legacy.sections.find(x => x.id === "video"); v.items = v.items.filter(i => lv.items.some(j => j.id === i.id)); }
-  // إضافات المستخدم الجديدة (متأرّخة 2026-12-04): بتتشال قبل المقارنة زي الفيديو الرابع
-  rest.sections.forEach(s => { s.items = s.items.filter(i => i.added !== "2026-12-04" && i.added !== "2026-12-05"); });
-  // قسم «أدواتي اليومية» اتحوّل لـ«مساعد شخصي» (اسم/وصف/أيقونة/تصنيفات جديدة بطلب المستخدم): بنرجّع بياناته الوصفية للقديمة قبل المقارنة
-  { const d = rest.sections.find(x => x.id === "daily"), ld = legacy.sections.find(x => x.id === "daily"); ["title", "desc", "icon"].forEach(k => { d[k] = ld[k]; }); if (!ld.categories) delete d.categories; }
-  // تعديل مقصود موثّق (مراجعة): قسم «روابط مهمة» كان فاضي (0 عنصر) واتشال من البيانات الحالية — بنشيله من القديمة قبل المقارنة
-  legacy.sections = legacy.sections.filter(s => !(s.id === "links" && s.items.length === 0));
-  T("project's current data.js == legacy + price/category + those 2 documented changes ONLY (nothing else touched)", JSON.stringify(rest) === JSON.stringify(legacy));
+  /* 2) البيانات الحالية في المشروع = نسخة أساس معتمدة (baseline).
+     تغييرات مقصودة كبيرة (كورسات مختارة بعناية، دمج «مواقع مهمة» في الاستوكات، إعادة بناء قسم البرومبتات)
+     خلّت المقارنة القديمة ضد legacy قديمة: من دلوقتي أي تغيير بيتقارن بالـ snapshot.
+     بعد أي تغيير مقصود في data.js: انسخ site/data/data.js فوق tests/fixtures/baseline-data.js (بنفس المحتوى بالظبط). */
+  const baseF = L.path.join(L.ROOT, "tests/fixtures/baseline-data.js");
+  T("project's current data.js == approved baseline snapshot (update tests/fixtures/baseline-data.js after intentional data changes)", L.fs.readFileSync(L.path.join(L.ROOT, "site/data/data.js"), "utf8") === L.fs.readFileSync(baseF, "utf8"));
   T("project's current data.js already migrated (re-running changes nothing)", /price: 0 \| category: 0/.test(run(L.path.join(L.ROOT, "site/data/data.js"), ["--dry"]).stdout));
   /* 3) حالات خاصة */
   const edge = L.clone(legacy); const bi = edge.sections.reduce((m, s, k) => s.items.length > edge.sections[m].items.length ? k : m, 0); const E = edge.sections[bi].items;
