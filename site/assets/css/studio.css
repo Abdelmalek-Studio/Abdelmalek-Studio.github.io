@@ -322,6 +322,9 @@ section.sec + section.sec{margin-top:34px}
   /* صفحة التصنيفات الفرعية: بلاطات كبيرة وواضحة، عمودين في الصف */
   .landing .sec-head{margin-bottom:12px!important}
   .landing .sec-mark svg{width:22px;height:22px}
+  }
+
+/* البلاطات (صفحة التصنيفات الفرعية): نفس الشكل على كل المقاسات — الأعمدة بتزيد من الـmedia queries تحت */
   .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:132px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;text-align:start;cursor:pointer;transition:transform .18s ease,border-color .18s ease}
   .tile:active{transform:scale(.98)}
@@ -337,6 +340,7 @@ section.sec + section.sec{margin-top:34px}
   .crumb{flex-wrap:wrap}
 
 
+@media(max-width:560px){
   /* الفلاتر مضغوطة عشان الكروت تظهر بسرعة */
   .controls .filters{padding:10px 12px!important;gap:8px!important;border-radius:16px}
   .controls .fgroup{flex-wrap:wrap!important;overflow:visible!important;gap:6px!important}
