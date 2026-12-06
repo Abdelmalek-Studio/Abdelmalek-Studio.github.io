@@ -26,13 +26,13 @@ const D = L.loadData(path.join(L.SITE_DIR, "data/data.js")), SEC = D.sections.fi
   T("dark mode: main chips use the logo gradient (#FCEF44 → #FDC713 → #F58220)", /gradient/.test(nb.bgi) && /252, 239, 68/.test(nb.bgi) && /245, 130, 32/.test(nb.bgi), nb.bgi);
   T("chips are BIG enough to read (≥ 64px tall on desktop)", nb.minH >= 64, nb);
   const chips = await p.evaluate(() => [...document.querySelectorAll("#tabs .chip")].map(c => ({g: c.dataset.g, id: c.dataset.id, t: c.textContent.trim()})));
-  T("6 main categories present: AI, education, prompts, stocks/resources, important sites, my work", ["الذكاء الاصطناعي", "الشروحات والتعليم", "البرومبتات", "الاستوكات والموارد", "مواقع مهمة", "شغلي"].every(t => chips.some(c => c.t.includes(t))), chips.map(c => c.t));
+  T("6 main categories present: AI, education, courses, prompts, stocks/resources, my work", ["الذكاء الاصطناعي", "الشروحات والتعليم", "كورسات مختارة بعناية", "البرومبتات", "الاستوكات والموارد", "شغلي"].every(t => chips.some(c => c.t.includes(t))), chips.map(c => c.t));
   /* كل قسم قابل للوصول ومعروض لوحده */
   let bad = [];
   for (const s of SEC) {
     await L.go(p, s.id); await p.waitForTimeout(150);
-    const r = await p.evaluate(id => ({secs: document.querySelectorAll("#content > section.sec").length, only: !!document.getElementById(id), n: document.querySelectorAll("#content .cwrap").length, t: document.querySelectorAll("#content .tile").length, hash: location.hash, noH: document.documentElement.scrollWidth <= innerWidth}), s.id);
-    /* قسم الكورسات (tilesOnly): لما يتفتح لوحده بيعرض بلاطات البرامج — الكروت بتظهر بعد اختيار برنامج */
+    const r = await p.evaluate(id => ({secs: document.querySelectorAll("#content > section.sec").length, only: !!document.getElementById(id), n: document.querySelectorAll("#content .cwrap").length, t: document.querySelectorAll("#content .apptile").length, hash: location.hash, noH: document.documentElement.scrollWidth <= innerWidth}), s.id);
+    /* قسم الكورسات (tilesOnly): لما يتفتح لوحده بيعرض بلاطات البرامج (.apptile) — الكروت بتظهر بعد اختيار برنامج */
     const nOk = s.tilesOnly ? (r.t === (s.apps || []).length && r.n === 0) : r.n === s.items.length;
     if (!(r.secs === 1 && r.only && nOk && r.hash.includes("s=" + s.id) && r.noH)) bad.push({id: s.id, ...r});
   }

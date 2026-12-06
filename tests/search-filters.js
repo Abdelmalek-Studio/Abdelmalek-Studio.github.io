@@ -27,9 +27,10 @@ let DATA = null;
     for (const pr of ["all", ...PR]) for (const c of ["all", ...inf.cats, "bogus-cat"]) {
       // المرحلة 4: فلتر موحّد (الكل/مجاني/مدفوع) — «مجاني محدود» كقيمة URL بقت غير صالحة فبتتجاهل (= الكل)، و«مجاني» بيشمل المجاني المحدود وغير المسعّر
       const pEff = pr === "مجاني محدود" ? "all" : pr;
-      /* قسم الكورسات (tilesOnly): من غير أي فلتر بيعرض بلاطات برامج (0 كروت) — أي فلتر بيحوّله لكروت عادية */
-      const tiles = !!(s.id && s.tilesOnly && pr === "all" && c === "all");
-      const exp = tiles ? 0 : (!s.id ? L.homeN(D0) : items.filter(i => (!inf.price || pEff === "all" || (pEff === "مجاني" ? effPrice(i) !== "مدفوع" : effPrice(i) === pEff)) && (!inf.cats.length || c === "all" || !inf.cats.includes(c) || cat(i) === c)).length);
+      /* الفلتر اللي مش بتاع القسم بيتصحّح لـ«الكل» (زي ما بيعمل renderFilters) — فقسم الكورسات (tilesOnly) بيرجع يعرض بلاطات البرامج = 0 كروت */
+      const effP = inf.price ? pEff : "all", effC = inf.cats.length && inf.cats.includes(c) ? c : "all";
+      const tiles = !!(s.id && s.tilesOnly && effP === "all" && effC === "all");
+      const exp = tiles ? 0 : (!s.id ? L.homeN(D0) : items.filter(i => (effP === "all" || (effP === "مجاني" ? effPrice(i) !== "مدفوع" : effPrice(i) === effP)) && (effC === "all" || cat(i) === effC)).length);
       const h = "#" + new URLSearchParams({...(s.id ? {s: s.id} : {}), ...(pr !== "all" ? {p: pr} : {}), ...(c !== "all" ? {c} : {})}).toString();
       await nav(p, h === "#" ? "#a=1" : h); const got = (await n(p)) || 0; checked++;
       if (got !== exp && !(exp === 0 && await p.locator(".empty").count())) bad.push(`${s.id || "ALL"}/${pr}/${c}: ${got}≠${exp}`);
