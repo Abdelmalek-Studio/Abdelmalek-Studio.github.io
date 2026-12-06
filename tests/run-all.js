@@ -18,7 +18,7 @@ function run(f, label, kind, env = {}, skip = false, plain = false) {
   const m = [...out.matchAll(/TOTAL\s+(\d+)\s+FAILED\s+(\d+)/g)].pop(), total = m ? +m[1] : 0, failed = m ? +m[2] : (plain && r.status !== 0 ? 1 : 0), crashed = plain ? false : (!m || /CRASH/.test(out));
   rows.push({label, kind, total, failed, state: crashed ? "لم يكتمل (انهار)" : failed ? "فشل" : "نجح", secs: Math.round((Date.now() - t) / 1000)});
   if (failed && !crashed) out.split("\n").filter(l => /FAIL/.test(l) && !/TOTAL/.test(l)).slice(0, 6).forEach(l => console.log("   ↳ " + l.slice(0, 400)));   // يطبع سبب الفشل في لوج GitHub مباشرة
-  if (crashed) out.split("\n").filter(l => l.trim()).slice(-45).forEach(l => console.log("   ↳ " + l.slice(0, 400)));   // انهيار: آخر سطور المخرجات (فيها سبب الانهيار) تظهر في لوج GitHub مباشرة
+  if (crashed) out.split("\n").filter(l => l.trim()).slice(-15).forEach(l => console.log("   ↳ " + l.slice(0, 400)));   // انهيار: آخر سطور المخرجات (فيها سبب الانهيار) تظهر في لوج GitHub مباشرة
   console.log(`${label.padEnd(34)} ${String(total).padStart(4)} اختبار | فشل ${failed} | ${rows[rows.length - 1].state} | ${rows[rows.length - 1].secs}s`);
 }
 if (!fs.existsSync(path.join(ROOT, "node_modules/playwright")) && !process.env.NODE_PATH) console.warn("تنبيه: playwright مش متسطّب (npm install) أو NODE_PATH مش متظبط.");

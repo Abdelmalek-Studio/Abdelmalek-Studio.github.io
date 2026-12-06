@@ -188,7 +188,8 @@ async function phase2Suite(b){
  let [dl]=await Promise.all([a.waitForEvent("download"),a.click("#download")]);
  let out=fs.readFileSync(await dl.path(),"utf8");let E=JSON.parse(out.replace(/^\/\*[\s\S]*?\*\/\s*/,"").replace(/^window\.STUDIO_DATA\s*=\s*/,"").replace(/;\s*$/,""));
  const its=E.sections.flatMap(s=>s.items);
- T("admin export: keywords saved on the edited item only; empty optional fields not written",its[0].keywords==="كلمة1، word2"&&its.slice(1).every(i=>!("keywords" in i)&&!("tool" in i)&&!("image" in i)));
+ const flatD=D.sections.flatMap(x=>x.items);
+ T("admin export: keywords saved on the edited item only; empty optional fields not written",its[0].keywords==="كلمة1، word2"&&its.every(i=>[i.keywords,i.tool,i.image].every(v=>v===undefined||(typeof v==="string"&&v.trim()!=="")))&&its.slice(1).every((i,k)=>("keywords" in i)===("keywords" in flatD[k+1])&&("tool" in i)===("tool" in flatD[k+1])&&("image" in i)===("image" in flatD[k+1])));   // image موجود فعلًا في كورسات (صور يوتيوب) — المهم مفيش حقل فاضي ومفيش حقل جديد/ضائع
  await a.locator('[data-f="image"]').first().fill("../secret.png");
  await a.click("#download");await a.waitForTimeout(300);
  T("admin: bad result-image path blocks export with a clear message",await a.locator("#errbox").isVisible()&&/صورة النتيجة/.test(await a.locator("#errbox").innerText()));
@@ -206,8 +207,8 @@ async function phase3Suite(b){
  const files=D.sections.find(x=>x.id==="files").items;
 await goS(p,"files");T("files section has both drive links",files.length===2&&files.every(f=>/^https:\/\/drive\.google\.com\/drive\/folders\//.test(f.url))&&await p.locator("#files .card").count()===2);
  const linkable=all.filter(i=>i.type!=="prompt"&&/^https?:/.test(i.url||"")).length;
- let shN=0;for(const sc of D.sections.filter(x=>x.items.length)){await goS(p,sc.id);shN+=await p.locator(".sharebtn").count()}
- T("share button on every card ("+all.length+") incl. prompts (permalink)",shN===all.length);await goS(p,"");
+ let shN=0,cardN=0,badSec=[];for(const sc of D.sections.filter(x=>x.items.length)){await goS(p,sc.id);const cc=await p.locator("#content .cwrap").count(),sb=await p.locator(".sharebtn").count();shN+=sb;cardN+=cc;if(cc&&sb!==cc)badSec.push(sc.id+" "+sb+"/"+cc)}   // الأقسام الأم (كورسات) بتعرض تصنيفات فرعية مش كروت، فالمهم إن كل كارت ظاهر عليه زرار مشاركة
+ T("share button on every rendered card ("+cardN+" of "+all.length+" items; parents show sub-categories) incl. prompts (permalink)",badSec.length===0&&cardN>0&&shN===cardN,badSec.join(" | "));await goS(p,"");
  T("latest section hidden when no item has a date",await p.locator("#latest").isHidden());
  // مشاركة: بدون navigator.share → نسخ اللينك
  await p.evaluate(()=>{Object.defineProperty(navigator,"share",{value:undefined,configurable:true})});
@@ -833,7 +834,7 @@ async function phase4Suite(b){
  for(const it of picks){await p.fill("#q",hostOfU(it.url));const hr=await p.locator(".card").evaluateAll(a=>a.map(x=>x.getAttribute("href")));T("search by domain «"+hostOfU(it.url)+"» finds it",hr.includes(it.url));}
  const full=picks[0]||links[0];await p.fill("#q",full.url);T("search by pasted full URL finds exactly that link",(await p.locator(".card").evaluateAll(a=>a.map(x=>x.getAttribute("href")))).includes(full.url));
  await p.fill("#q","WWW."+hostOfU(full.url).toUpperCase());T("domain search is case-insensitive and tolerates www.",(await p.locator(".card").evaluateAll(a=>a.map(x=>x.getAttribute("href")))).includes(full.url));
- await p.fill("#q","youtu.be");T("search 'youtu.be' matches the 4 video items (by domain)",(await p.locator(".vcard").count())===4);   // تغيير مقصود: 4 فيديوهات دلوقتي
+ {const yb=links.filter(i=>/youtu\.be\//.test(i.url||""));await p.fill("#q","youtu.be");const hrs=await p.locator(".vcard").evaluateAll(a=>a.map(x=>x.getAttribute("href")));T("search 'youtu.be' matches every youtu.be item by domain ("+yb.length+")",yb.length>0&&yb.every(i=>hrs.includes(i.url))&&hrs.length===yb.length);}   // مش 4 بس: كورسات كتير على youtu.be كمان
  {const yt=links.filter(i=>/youtube/i.test(hostOfU(i.url))||/youtube/i.test(i.title+i.desc+i.tag)).length;await p.fill("#q","youtube");const n=await p.locator(".card").count();T("search 'youtube' returns at least all items with that domain/text ("+yt+")",n>=yt&&(yt>0||await p.locator(".empty").count()===1));}
  await p.fill("#q","");
  await p.fill("#q","برومبت");T("Arabic normalization still works (ة/ه, أ/ا, ى/ي)",(await p.locator(".card").count())>=11);
