@@ -369,7 +369,7 @@ section.sec + section.sec{margin-top:34px}
 
 /* ===== المقاسات: نفس التصميم، والأحجام والأعمدة بتكبر مع الشاشة ===== */
 @media(min-width:561px){
-  .grid,.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .grid,.fgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
   #tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 }
@@ -396,11 +396,11 @@ section.sec + section.sec{margin-top:34px}
   .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(min-width:1200px){
-  .grid,.fgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .grid,.fgrid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
   .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 @media(min-width:1600px){
-  .grid,.fgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .grid,.fgrid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 }
 :root[data-theme="light"] .cgroup{background:rgba(246,244,238,.94)!important;border-color:var(--line)!important;box-shadow:none}
 
