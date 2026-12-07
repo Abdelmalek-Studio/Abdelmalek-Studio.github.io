@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اطلب تصميمك — عبد المالك ستوديو</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --card:#16161c; --card2:#1e1e26; --line:#2c2c36;
+    --text:#f3f1ea; --muted:#b9b6ad; --accent:#FDC713; --accent2:#F58220;
+    --ink:#1a1205; --grad:linear-gradient(135deg,#FDC713,#F58220);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Cairo',Tahoma,Arial,sans-serif;line-height:1.7;padding-bottom:120px}
+  .wrap{max-width:640px;margin:0 auto;padding:16px}
+  header{text-align:center;padding:28px 0 10px}
+  .logo-badge{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:22px;background:var(--grad);font-size:34px;margin-bottom:10px}
+  h1{font-size:26px;font-weight:900}
+  header p{color:var(--muted);font-size:14px}
+  .step{display:none;animation:fade .25s ease}
+  .step.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+  .card h2{font-size:17px;font-weight:800;margin-bottom:10px}
+  .hint{color:var(--muted);font-size:13px;margin-bottom:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .svc{background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;transition:.15s}
+  .svc:hover{border-color:var(--accent2)}
+  .svc.sel{border-color:var(--accent);background:rgba(253,199,19,.08)}
+  .svc .ic{font-size:30px}
+  .svc b{display:block;font-size:14px;margin-top:4px}
+  input[type=text],textarea{width:100%;background:var(--card2);border:2px solid var(--line);border-radius:12px;color:var(--text);font:inherit;font-size:15px;padding:11px 14px;outline:none}
+  input:focus,textarea:focus{border-color:var(--accent)}
+  textarea{min-height:90px;resize:vertical}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:5px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .lt{background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:10px;text-align:center;cursor:pointer;transition:.15s;position:relative}
+  .lt:hover{border-color:var(--accent2)}
+  .lt.sel{border-color:var(--accent);background:rgba(253,199,19,.08)}
+  .lt.sel::after{content:'✓';position:absolute;top:6px;left:10px;background:var(--grad);color:var(--ink);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px}
+  .lt .imgs{display:flex;justify-content:center;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:10px 6px;min-height:78px}
+  .lt .imgs img{max-width:44%;max-height:56px;object-fit:contain}
+  .lt b{display:block;font-size:14px;margin-top:8px}
+  .lt small{color:var(--muted);font-size:11px;line-height:1.4;display:block}
+  .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(12,12,16,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 16px}
+  .nav .wrap{display:flex;gap:10px;padding:0}
+  button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:14px 20px;cursor:pointer;font-size:16px}
+  .btn-back{background:var(--card2);color:var(--muted);flex:0 0 90px}
+  .btn-next{background:var(--grad);color:var(--ink);flex:1}
+  .btn-ghost{background:var(--card2);color:var(--accent);border:2px solid var(--line);width:100%;margin-bottom:12px;font-size:14px;padding:10px}
+  .btn-send{background:var(--grad);color:var(--ink);flex:1}
+  .btn-wa{background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;flex:1}
+  .progress{height:5px;background:var(--line);border-radius:99px;overflow:hidden;margin:14px 0 0}
+  .progress i{display:block;height:100%;background:var(--grad);width:0;transition:.3s}
+  .ok-note{background:rgba(37,211,102,.1);border:1px solid #25D366;border-radius:12px;padding:10px 14px;font-size:13px;color:#7ee2a8;margin-top:10px}
+  .err{color:#ff8a8a;font-size:13px;margin-top:8px;display:none}
+  .success{text-align:center;padding:40px 10px}
+  .success .big{font-size:64px}
+  .success h2{font-size:24px;font-weight:900;margin:10px 0}
+  .success p{color:var(--muted)}
+  .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(0,0,0,.25);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite;vertical-align:middle;margin-left:8px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo-badge">🎨</div>
+    <h1>اطلب تصميمك</h1>
+    <p>اختار اللي يعجبك في دقيقة — وفريقنا هيكلمك</p>
+    <div class="progress"><i id="bar"></i></div>
+  </header>
+
+  <!-- الخطوة 1: نوع الخدمة -->
+  <section class="step on" id="s1">
+    <div class="card">
+      <h2>١. محتاج إيه بالظبط؟</h2>
+      <div class="grid3">
+        <div class="svc" data-v="لوجو"><div class="ic">✒️</div><b>لوجو</b></div>
+        <div class="svc" data-v="هوية بصرية"><div class="ic">🗂️</div><b>هوية بصرية</b></div>
+        <div class="svc" data-v="سوشيال ميديا"><div class="ic">📱</div><b>سوشيال ميديا</b></div>
+        <div class="svc" data-v="بنر إعلاني"><div class="ic">📢</div><b>بنر إعلاني</b></div>
+        <div class="svc" data-v="تغليف منتج"><div class="ic">📦</div><b>تغليف منتج</b></div>
+        <div class="svc" data-v="حاجة تانية"><div class="ic">✨</div><b>حاجة تانية</b></div>
+      </div>
+      <p class="err" id="err1">اختار نوع الخدمة الأول</p>
+    </div>
+  </section>
+
+  <!-- الخطوة 2: حسب النوع -->
+  <section class="step" id="s2">
+    <div class="card" id="logoBox">
+      <h2>٢. إيه شكل اللوجو اللي عاجبك؟</h2>
+      <p class="hint">اضغط على الشكل اللي حاسس إنه قريب من اللي في دماغك — اختار أكتر من واحد لو حابب</p>
+      <button class="btn-ghost btn" id="pinBtn">🔍 عايز تشوف أكتر؟ افتح أمثلة على Pinterest</button>
+      <div class="grid2" id="logoTypes">
+        <div class="lt" data-v="اسم مكتوب (Wordmark)">
+          <div class="imgs"><img src="logo-examples/wordmark2.svg" alt="Coca-Cola"></div>
+          <b>اسم مكتوب</b><small>الاسم نفسه بخط مميز — زي Coca-Cola</small>
+        </div>
+        <div class="lt" data-v="حرف أو حروف (Lettermark)">
+          <div class="imgs"><img src="logo-examples/lettermark1.svg" alt="IBM"><img src="logo-examples/lettermark2.png" alt="HBO"></div>
+          <b>حرف أو حروف</b><small>اختصار الاسم — زي IBM و HBO</small>
+        </div>
+        <div class="lt" data-v="أيقونة (Pictorial)">
+          <div class="imgs"><img src="logo-examples/pictorial1.png" alt="Apple"><img src="logo-examples/pictorial2.png" alt="X"></div>
+          <b>أيقونة</b><small>رمز بيمثل البراند — زي Apple</small>
+        </div>
+        <div class="lt" data-v="شكل تجريدي (Abstract)">
+          <div class="imgs"><img src="logo-examples/abstract1.svg" alt="Nike"><img src="logo-examples/abstract2.png" alt="Pepsi"></div>
+          <b>شكل تجريدي</b><small>شكل فني مجرد — زي Nike و Pepsi</small>
+        </div>
+        <div class="lt" data-v="شخصية كرتونية (Mascot)">
+          <div class="imgs"><img src="logo-examples/mascot1.svg" alt="KFC"><img src="logo-examples/mascot2.png" alt="Pringles"></div>
+          <b>شخصية كرتونية</b><small>ماسكوت للبراند — زي KFC و Pringles</small>
+        </div>
+        <div class="lt" data-v="شعار داخل إطار (Emblem)">
+          <div class="imgs"><img src="logo-examples/emblem1.png" alt="Starbucks"><img src="logo-examples/emblem2.svg" alt="BMW"></div>
+          <b>شعار داخل إطار</b><small>رمز واسم جوه شكل واحد — زي Starbucks و BMW</small>
+        </div>
+        <div class="lt" data-v="رمز + اسم (Combination)">
+          <div class="imgs"><img src="logo-examples/combination1.png" alt="Adidas"><img src="logo-examples/combination2.png" alt="Burger King"></div>
+          <b>رمز + اسم</b><small>أيقونة جنبها الاسم — زي Adidas و Burger King</small>
+        </div>
+        <div class="lt" data-v="مش عارف — اقترح عليا">
+          <div class="imgs"><div style="font-size:34px">🤔</div></div>
+          <b>اقترح عليا</b><small>مش متأكد — اختار اللي يناسبني</small>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="genericBox" style="display:none">
+      <h2>٢. احكيلي محتاج إيه</h2>
+      <div class="field"><textarea id="genericDesc" placeholder="اكتب تفاصيل طلبك بالراحة..."></textarea></div>
+    </div>
+  </section>
+
+  <!-- الخطوة 3: الختام -->
+  <section class="step" id="s3">
+    <div class="card">
+      <h2>٣. آخر خطوة</h2>
+      <div class="field" id="brandField"><label>اسم البراند / المشروع</label><input type="text" id="brandName" placeholder="مثال: كافيه ريفيرا"></div>
+      <div class="field"><label>لينك السوشيال ميديا أو الموقع (اختياري)</label><input type="text" id="social" placeholder="إنستجرام / فيسبوك / موقع..."></div>
+      <div class="field"><label>اقتراحاتك (اختياري)</label><textarea id="refs" placeholder="أي فكرة، لون، أو لوجو عجبك وتبغى ناخده مرجع..."></textarea></div>
+      <div class="field"><label>اسمك</label><input type="text" id="cname" placeholder="الاسم"></div>
+      <div class="field"><label>رقم واتساب للتواصل</label><input type="text" id="cphone" placeholder="01xxxxxxxxx"></div>
+      <p class="err" id="errSend">اكتب اسمك ورقمك الأول عشان نعرف نكلم مين 🙏</p>
+    </div>
+    <div class="ok-note">✅ لما تدوس إرسال طلبك هيتسجل عند الاستوديو على طول وهنكلمك على رقمك</div>
+  </section>
+
+  <!-- الخطوة 4: تم -->
+  <section class="step" id="s4">
+    <div class="card success">
+      <div class="big">🎉</div>
+      <h2>وصلنا طلبك!</h2>
+      <p id="okMsg">فريق عبد المالك ستوديو هيراجع طلبك ويكلمك على رقمك قريب جدًا.</p>
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <button class="btn-wa btn" id="waToo" style="display:none">💬 كمان ابعت نفس الطلب على واتساب</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="nav"><div class="wrap">
+  <button class="btn-back btn" id="back" style="display:none">رجوع</button>
+  <button class="btn-next btn" id="next">التالي ←</button>
+  <button class="btn-send btn" id="send" style="display:none">✅ إرسال الطلب</button>
+</div></div>
+
+<script>
+// ====== رابط الاتصال بجوجل شيت — بيتحط مرة واحدة بعد إعداد اللوحة ======
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbydcwqzAg_qOsov5NFHJkTMu_Z9BmmRzUxfF2BoxwV4VpjHwA9K3mexksfWmh4aWCBDhw/exec';
+// =====================================================================
+const WHATSAPP_NUMBER = '201095851278';
+var service = '';
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+// اختيار الخدمة
+$$('.svc').forEach(el => el.onclick = () => {
+  $$('.svc').forEach(x => x.classList.remove('sel'));
+  el.classList.add('sel');
+  service = el.dataset.v;
+  $('#err1').style.display = 'none';
+});
+
+// أنواع اللوجو (متعدد)
+$$('.lt').forEach(el => el.onclick = () => el.classList.toggle('sel'));
+
+// تغذية بصرية
+$('#pinBtn').onclick = () => {
+  const map = {
+    'اسم مكتوب (Wordmark)': 'wordmark logo design',
+    'حرف أو حروف (Lettermark)': 'lettermark monogram logo',
+    'أيقونة (Pictorial)': 'pictorial mark logo',
+    'شكل تجريدي (Abstract)': 'abstract logo design',
+    'شخصية كرتونية (Mascot)': 'mascot logo design',
+    'شعار داخل إطار (Emblem)': 'emblem logo design',
+    'رمز + اسم (Combination)': 'combination mark logo'
+  };
+  const qs = $$('#logoTypes .lt.sel').map(x => map[x.dataset.v]).filter(Boolean);
+  const q = qs.length ? qs.join(' ') : 'logo design inspiration';
+  window.open('https://ar.pinterest.com/search/pins/?q=' + encodeURIComponent(q), '_blank');
+};
+
+// ظهور/إخفاء حسب الخدمة
+function configureForService(){
+  const isLogo = service === 'لوجو' || service === 'هوية بصرية';
+  $('#logoBox').style.display = isLogo ? 'block' : 'none';
+  $('#genericBox').style.display = isLogo ? 'none' : 'block';
+  $('#brandField').style.display = isLogo ? 'block' : 'none';
+}
+
+// التنقل
+let step = 1;
+const total = 3;
+function show(n){
+  step = n;
+  $$('.step').forEach((s,i) => s.classList.toggle('on', i === n-1));
+  $('#back').style.display = (n > 1 && n < 4) ? 'block' : 'none';
+  $('#next').style.display = (n < total) ? 'block' : 'none';
+  $('#send').style.display = (n === total) ? 'block' : 'none';
+  $('#bar').style.width = (n/total*100) + '%';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+$('#next').onclick = () => {
+  if (step === 1 && !service){ $('#err1').style.display = 'block'; return; }
+  if (step === 1) configureForService();
+  show(step + 1);
+};
+$('#back').onclick = () => show(step - 1);
+
+// جمع بيانات الطلب
+function picked(sel){ return $$(sel + ' .sel').map(c => c.dataset.v).join('، ') || ''; }
+function val(id){ return $(id).value.trim(); }
+
+function buildRequest(){
+  const isLogo = service === 'لوجو' || service === 'هوية بصرية';
+  return {
+    name: val('#cname'), phone: val('#cphone'),
+    brand: isLogo ? val('#brandName') : '',
+    social: val('#social'),
+    service: service,
+    logoTypes: isLogo ? picked('#logoTypes') : '',
+    details: isLogo ? '' : val('#genericDesc'),
+    notes: val('#refs')
+  };
+}
+
+function buildWhatsAppText(d){
+  let m = '🎨 *طلب تصميم جديد* 🎨\n━━━━━━━━━━━━━━\n';
+  m += '📌 *الخدمة:* ' + d.service + '\n';
+  m += '👤 *الاسم:* ' + (d.name || '—') + '\n';
+  m += '📞 *واتساب:* ' + (d.phone || '—') + '\n';
+  if (d.brand) m += '🏷️ *البراند:* ' + d.brand + '\n';
+  if (d.social) m += '🔗 *سوشيال:* ' + d.social + '\n';
+  if (d.logoTypes) m += '✒️ *شكل اللوجو:* ' + d.logoTypes + '\n';
+  if (d.details) m += '📝 *التفاصيل:* ' + d.details + '\n';
+  if (d.notes) m += '💡 *اقتراحاته:* ' + d.notes + '\n';
+  m += '━━━━━━━━━━━━━━';
+  return m;
+}
+
+// الإرسال
+$('#send').onclick = async () => {
+  const d = buildRequest();
+  if (!d.name || !d.phone){ $('#errSend').style.display = 'block'; return; }
+  $('#errSend').style.display = 'none';
+  const btn = $('#send');
+  btn.disabled = true;
+  btn.innerHTML = 'جاري الإرسال <span class="spin"></span>';
+
+  const configured = SCRIPT_URL.indexOf('https://script.google') === 0;
+  let saved = false;
+  if (configured){
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(d)
+      });
+      saved = true; // no-cors مش بترجع رد، الفشل الحقيقي نادر — واللوحة هي المرجع النهائي
+    } catch(e){ saved = false; }
+  }
+
+  btn.disabled = false;
+  btn.textContent = '✅ إرسال الطلب';
+
+  if (saved || configured){
+    $('#okMsg').textContent = 'فريق عبد المالك ستوديو هيراجع طلبك ويكلمك على رقمك قريب جدًا.';
+    $('#waToo').style.display = 'none';
+    show(4);
+  } else {
+    // الرابط لسه متظبطش — الرجوع لطريقة واتساب عشان الطلب ما يضيعش
+    window.location.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(buildWhatsAppText(d));
+  }
+};
+
+// زرار واتساب الاختياري بعد النجاح (مش مستخدم حاليًا لكن جاهز)
+$('#waToo').onclick = () => {
+  window.location.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(buildWhatsAppText(buildRequest()));
+};
+</script>
+</body>
+</html>

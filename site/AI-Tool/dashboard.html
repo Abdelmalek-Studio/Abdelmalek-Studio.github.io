@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة الطلبات — عبد المالك ستوديو</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --card:#16161c; --card2:#1e1e26; --line:#2c2c36;
+    --text:#f3f1ea; --muted:#b9b6ad; --accent:#FDC713; --accent2:#F58220;
+    --grad:linear-gradient(135deg,#FDC713,#F58220);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Cairo',Tahoma,Arial,sans-serif;line-height:1.7;padding-bottom:40px}
+  .wrap{max-width:720px;margin:0 auto;padding:16px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:18px 0 6px;flex-wrap:wrap;gap:10px}
+  h1{font-size:22px;font-weight:900}
+  h1 span{color:var(--accent)}
+  button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;font-size:14px}
+  .btn-refresh{background:var(--grad);color:#1a1205}
+  .btn-out{background:var(--card2);color:var(--muted)}
+  .setup{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:16px;text-align:center}
+  .setup p{color:var(--muted);font-size:14px;margin-bottom:12px}
+  .setup input{width:100%;background:var(--card2);border:2px solid var(--line);border-radius:12px;color:var(--text);font:inherit;font-size:14px;padding:12px;outline:none;margin-bottom:10px}
+  .setup input:focus{border-color:var(--accent)}
+  .btn-save{background:var(--grad);color:#1a1205;width:100%;padding:13px}
+  .status{font-size:13px;color:var(--muted);margin:12px 0}
+  .req{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+  .req .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .req .who{font-size:17px;font-weight:900}
+  .req .date{font-size:12px;color:var(--muted);white-space:nowrap}
+  .req .svc{display:inline-block;background:rgba(253,199,19,.12);color:var(--accent);border-radius:99px;padding:2px 12px;font-size:12px;font-weight:800;margin-top:4px}
+  .row{display:flex;gap:8px;margin-top:10px;font-size:14px;flex-wrap:wrap}
+  .row b{color:var(--muted);font-weight:700;min-width:70px;display:inline-block}
+  .row a{color:#7ec8ff;text-decoration:none;word-break:break-all}
+  .wa-btn{display:inline-block;margin-top:12px;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;text-decoration:none;padding:9px 18px;border-radius:12px;font-weight:800;font-size:13px}
+  .empty{text-align:center;color:var(--muted);padding:50px 0}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:middle}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .errbox{background:rgba(255,80,80,.1);border:1px solid #ff6b6b;color:#ff9c9c;border-radius:12px;padding:12px 14px;font-size:13px;margin-top:12px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📋 لوحة <span>الطلبات</span></h1>
+    <div style="display:flex;gap:8px">
+      <button class="btn-refresh" id="refresh">تحديث ↻</button>
+      <button class="btn-out" id="logout">تغيير الرابط</button>
+    </div>
+  </header>
+  <div class="status" id="status"></div>
+  <div class="errbox" id="errbox"></div>
+
+  <div class="setup" id="setup">
+    <h2 style="font-size:18px;font-weight:900;margin-bottom:8px">اربط اللوحة بجوجل شيت</h2>
+    <p>الزق هنا رابط النشر بتاع Apps Script اللي طلعته معاك في خطوات ملف «اقرأني» — وده بيتخزن عندك بس على الجهاز ده</p>
+    <input type="text" id="urlInput" placeholder="https://script.google.com/macros/s/....../exec">
+    <button class="btn-save" id="saveUrl">🔗 ربط وحفظ</button>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<script>
+const KEY = 'as_board_url';
+const $ = s => document.querySelector(s);
+let url = localStorage.getItem(KEY) || '';
+
+function fmtDate(d){
+  try {
+    const dt = new Date(d);
+    if (isNaN(dt)) return d;
+    return dt.toLocaleDateString('ar-EG') + ' — ' + dt.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
+  } catch(e){ return d; }
+}
+
+function esc(t){ const div = document.createElement('div'); div.textContent = (t==null?'':String(t)); return div.innerHTML; }
+
+function render(reqs){
+  $('#list').innerHTML = reqs.length ? reqs.map(r => {
+    const phone = String(r.phone == null ? '' : r.phone).replace(/[^0-9+]/g, '');
+    const wa = phone ? 'https://wa.me/' + (phone.startsWith('0') ? '2' + phone : phone.replace('+','')) : '';
+    return '<div class="req">' +
+      '<div class="top"><div><div class="who">' + esc(r.name) + '</div>' +
+      '<span class="svc">' + esc(r.service) + '</span></div>' +
+      '<div class="date">' + fmtDate(r.date) + '</div></div>' +
+      (r.brand ? '<div class="row"><b>🏷️ البراند:</b> ' + esc(r.brand) + '</div>' : '') +
+      (r.phone ? '<div class="row"><b>📞 التواصل:</b> ' + esc(r.phone) + '</div>' : '') +
+      (r.social ? '<div class="row"><b>🔗 سوشيال:</b> <a href="' + esc(r.social) + '" target="_blank">' + esc(r.social) + '</a></div>' : '') +
+      (r.logoTypes ? '<div class="row"><b>✒️ اللوجو:</b> ' + esc(r.logoTypes) + '</div>' : '') +
+      (r.details ? '<div class="row"><b>📝 التفاصيل:</b> ' + esc(r.details) + '</div>' : '') +
+      (r.notes ? '<div class="row"><b>💡 اقتراحاته:</b> ' + esc(r.notes) + '</div>' : '') +
+      (wa ? '<a class="wa-btn" href="' + wa + '" target="_blank">💬 كلمه على واتساب</a>' : '') +
+      '</div>';
+  }).join('') : '<div class="empty">مفيش طلبات لسه — أول ما حد يبعت من الفورم هيظهر هنا فورًا 🎉</div>';
+}
+
+async function load(){
+  if (!url) return;
+  $('#errbox').style.display = 'none';
+  $('#status').innerHTML = 'جاري التحديث <span class="spin"></span>';
+  try {
+    const res = await fetch(url, { method:'GET' });
+    const j = await res.json();
+    if (!j.ok) throw new Error('bad response');
+    render(j.requests || []);
+    $('#status').textContent = 'عدد الطلبات: ' + (j.requests||[]).length + ' — آخر تحديث ' + new Date().toLocaleTimeString('ar-EG');
+  } catch(e){
+    $('#status').textContent = '';
+    $('#errbox').style.display = 'block';
+    $('#errbox').textContent = 'مش قادر أوصل للشيت — اتأكد إن رابط النشر صح وإن النشر متظبط على «أي شخص لديه الرابط». ' + e.message;
+  }
+}
+
+function boot(){
+  if (url){
+    $('#setup').style.display = 'none';
+    load();
+  } else {
+    $('#setup').style.display = 'block';
+    $('#status').textContent = '';
+    $('#list').innerHTML = '';
+  }
+}
+
+$('#saveUrl').onclick = () => {
+  const v = $('#urlInput').value.trim();
+  if (v.indexOf('https://script.google') !== 0){ $('#urlInput').focus(); return; }
+  url = v;
+  localStorage.setItem(KEY, url);
+  boot();
+};
+$('#logout').onclick = () => { url=''; localStorage.removeItem(KEY); $('#urlInput').value=''; boot(); };
+$('#refresh').onclick = load;
+
+boot();
+setInterval(() => { if (url) load(); }, 60000); // تحديث تلقائي كل دقيقة
+</script>
+</body>
+</html>
