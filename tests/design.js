@@ -26,7 +26,7 @@ const D = L.loadData(path.join(L.SITE_DIR, "data/data.js")), SEC = D.sections.fi
   T("dark mode: main chips use the logo gradient (#FCEF44 → #FDC713 → #F58220)", /gradient/.test(nb.bgi) && /252, 239, 68/.test(nb.bgi) && /245, 130, 32/.test(nb.bgi), nb.bgi);
   T("chips are BIG enough to read (≥ 64px tall on desktop)", nb.minH >= 64, nb);
   const chips = await p.evaluate(() => [...document.querySelectorAll("#tabs .chip")].map(c => ({g: c.dataset.g, id: c.dataset.id, t: c.textContent.trim()})));
-  T("6 main categories present: AI, education, courses, prompts, stocks/resources, my work", ["الذكاء الاصطناعي", "الشروحات والتعليم", "كورسات مختارة بعناية", "البرومبتات", "الاستوكات والموارد", "شغلي"].every(t => chips.some(c => c.t.includes(t))), chips.map(c => c.t));
+  T("6 main categories present: AI, education, courses, prompts, stocks/resources, my files (شغلي moved to the social row by request)", ["الذكاء الاصطناعي", "الشروحات والتعليم", "كورسات مختارة بعناية", "البرومبتات", "الاستوكات والموارد", "ملفاتي"].every(t => chips.some(c => c.t.includes(t))), chips.map(c => c.t));
   /* كل قسم قابل للوصول ومعروض لوحده */
   let bad = [];
   for (const s of SEC) {

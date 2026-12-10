@@ -94,7 +94,7 @@ let SERVED = null;
   const od = await exp(ed3); T("delete: item gone, count back to 148, update no longer references it", cnt(od) === cnt(CUR) && !items(od).some(i => i.id === ni.id) && (od.updates || []).every(u => !(u.items || []).includes(ni.id)));
   T("admin counters after delete: 148", new RegExp(String(cnt(CUR))).test(await ed3.innerText("#totals")));
   SERVED = L.dataJs(od); await s.goto(env.BASE + "#i=" + encodeURIComponent(ni.id)); await s.reload(); await s.waitForSelector("#tabs .chip", {state: "attached"}); await s.waitForTimeout(300);
-  T("site: permalink to a deleted item doesn't crash and shows the site normally", s.errs.length === 0 && await s.locator("#tabs .chip").count() > 0 && (await s.innerText("body")).length > 500, s.errs);
+  T("site: permalink to a deleted item doesn't crash and shows the site normally", s.errs.length === 0 && await s.locator("#tabs .chip").count() > 0 && await s.locator(".hero h1").count() > 0, s.errs);
   await s.evaluate(() => { location.hash = "#v=new"; }); await s.waitForTimeout(150); T("site: deleted item no longer in What's New", !(await s.innerText("#content")).includes("أداة معدّلة"));
   // تكرار عنصر + حذف قسم
   const n1 = await nItems(ed3); await ed3.locator('[data-act="dupitem"]').nth(5).click(); T("duplicate item: unique id, +1", (await nItems(ed3)) === n1 + 1 && new Set((await exp(ed3).then(items)).map(i => i.id)).size === n1 + 1);

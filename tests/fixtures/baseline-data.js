@@ -7,8 +7,8 @@ window.STUDIO_DATA = {
   "owner": "محمود عبد المالك",
   "verified": true,
   "visitors": true,
-  "tagline": "Graphic Designer & AI Creator",
-  "about": "أنا محمود عبد المالك، مصمم جرافيك وصانع محتوى مهتم بالتصميم والمونتاج والذكاء الاصطناعي. عملت Abdelmalek Studio عشان أجمع للمصممين وصنّاع المحتوى كل اللي ممكن يحتاجوه في مكان واحد، من أدوات ومواقع وموارد لبرومبتات وشروحات وتجارب عملية، بشكل منظم وسهل الوصول، يوفر وقت البحث ويساعدك تطور شغلك وتتعلم حاجات جديدة.",
+  "tagline": "Graphic Designer & Content Creator",
+  "about": "أهلاً بيك يا صديقي في Abdelmalek Studio\nهنا هتلاقي كل اللي محتاجه من أدوات ومواقع وموارد\nوبرومبتات وشروحات وتجارب عملية في مكان واحد",
   "photo": "assets/img/photo.jpg",
   "logo": "assets/img/logo.svg",
   "accent": "#FDC713",
@@ -17,6 +17,10 @@ window.STUDIO_DATA = {
    {
     "label": "YouTube",
     "url": "https://www.youtube.com/@abdelmalek.studio"
+   },
+   {
+    "label": "Behance",
+    "url": "https://www.behance.net/mahmooud_3li"
    },
    {
     "label": "Instagram",
@@ -29,10 +33,6 @@ window.STUDIO_DATA = {
    {
     "label": "Facebook",
     "url": "https://www.facebook.com/abdelmalek.studio/"
-   },
-   {
-    "label": "Behance",
-    "url": "https://www.behance.net/mahmooud_3li"
    },
    {
     "label": "Pinterest",
@@ -53,83 +53,6 @@ window.STUDIO_DATA = {
   ]
  },
  "sections": [
-  {
-   "id": "work",
-   "title": "شغلي",
-   "icon": "assets/img/logo.svg",
-   "desc": "معرض أعمالي وحساباتي ومشاريعي في مكان واحد.",
-   "cover": "assets/img/sections/work.svg",
-   "items": [
-    {
-     "id": "itm-c30ef1cd",
-     "type": "link",
-     "title": "Behance: البورتفوليو الكامل",
-     "desc": "كل مشاريعي بالتفصيل: هويات بصرية وتصميمات سوشيال وإعلانات.",
-     "url": "https://www.behance.net/mahmooud_3li",
-     "tag": "أعمال",
-     "category": "أعمال",
-     "featured": true
-    },
-    {
-     "id": "itm-5656322b",
-     "type": "link",
-     "title": "Facebook",
-     "desc": "تابع شغلي الجديد أول بأول على صفحتي.",
-     "url": "https://www.facebook.com/abdelmalek.studio/",
-     "tag": "سوشيال",
-     "category": "سوشيال"
-    },
-    {
-     "id": "itm-61fcdbd3",
-     "type": "link",
-     "title": "Pinterest (صفحتي)",
-     "desc": "لوحات إلهام ومراجع بجمعها لمشاريعي.",
-     "url": "https://www.pinterest.com/abdelmalekstudio/",
-     "tag": "سوشيال",
-     "category": "سوشيال"
-    },
-    {
-     "id": "itm-7d3aedf3",
-     "type": "link",
-     "title": "Instagram",
-     "desc": "أحدث تصميماتي وأفكاري على إنستجرام.",
-     "url": "https://www.instagram.com/abdelmalek.studio/",
-     "tag": "سوشيال",
-     "category": "سوشيال"
-    },
-    {
-     "id": "itm-268f8a16",
-     "type": "link",
-     "title": "YouTube",
-     "desc": "قناتي على يوتيوب.",
-     "url": "https://www.youtube.com/@abdelmalek.studio",
-     "tag": "سوشيال",
-     "category": "سوشيال"
-    },
-    {
-     "id": "itm-889201f6",
-     "type": "link",
-     "title": "LinkedIn",
-     "desc": "حسابي المهني على لينكدإن.",
-     "url": "https://www.linkedin.com/in/abdelmalekstudio/",
-     "tag": "سوشيال",
-     "category": "سوشيال"
-    },
-    {
-     "id": "itm-fa6a1185",
-     "type": "link",
-     "title": "TikTok",
-     "desc": "مقاطعي القصيرة على تيك توك.",
-     "url": "https://www.tiktok.com/@abdelmalek.studio",
-     "tag": "سوشيال",
-     "category": "سوشيال"
-    }
-   ],
-   "categories": [
-    "أعمال",
-    "سوشيال"
-   ]
-  },
   {
    "id": "video",
    "title": "فيديوهات تعليمية",
@@ -173,6 +96,17 @@ window.STUDIO_DATA = {
      "title": "فيديو من القناة",
      "desc": "",
      "url": "https://youtu.be/0U8OjrSIizQ",
+     "tag": "يوتيوب",
+     "autoTitle": true,
+     "category": "يوتيوب"
+    }
+,
+    {
+     "id": "itm-595297f3",
+     "type": "video",
+     "title": "فيديو من القناة",
+     "desc": "",
+     "url": "https://youtu.be/p956NivefN0",
      "tag": "يوتيوب",
      "autoTitle": true,
      "category": "يوتيوب"
@@ -1175,6 +1109,26 @@ window.STUDIO_DATA = {
      "tag": "مجاني",
      "price": "مجاني",
      "added": "2026-12-04"
+    },
+    {
+     "id": "itm-2ff1ee2e",
+     "type": "link",
+     "title": "Font.Download",
+     "desc": "أكتر من ٢٠٠ ألف خط مجاني للاستخدام الشخصي والتجاري.",
+     "url": "https://font.download/",
+     "tag": "مجاني",
+     "price": "مجاني",
+     "added": "2026-12-07"
+    },
+    {
+     "id": "itm-00013b74",
+     "type": "link",
+     "title": "Linnk (معرفة اسم الخط)",
+     "desc": "ارفع صورة وفي ثواني يقولك اسم الخط اللي فيها.",
+     "url": "https://linnk.ai/ar/tools/ai-font-identifier/",
+     "tag": "مجاني محدود",
+     "price": "مجاني محدود",
+     "added": "2026-12-07"
     }
    ]
   },
@@ -1256,6 +1210,16 @@ window.STUDIO_DATA = {
      "desc": "أرشيف صور تحريرية لأخبار وأحداث الترفيه والرياضة والموضة، بتتصفحه بالتاريخ.",
      "url": "https://www.gettyimages.com/editorial-images",
      "added": "2026-12-04"
+    },
+    {
+     "id": "itm-ca7c6b2e",
+     "type": "link",
+     "title": "CityPNG",
+     "desc": "صور PNG بخلفية شفافة جاهزة للتحميل.",
+     "url": "https://www.citypng.com/",
+     "tag": "مجاني",
+     "price": "مجاني",
+     "added": "2026-12-07"
     }
    ]
   },
@@ -1579,6 +1543,28 @@ window.STUDIO_DATA = {
      "price": "مجاني محدود",
      "category": "موسيقى ومؤثرات صوتية",
      "added": "2026-12-04"
+    },
+    {
+     "id": "itm-06a36e9e",
+     "type": "link",
+     "title": "ProductionCrate",
+     "desc": "مؤثرات فيديو وأصول VFX وموسيقى ومؤثرات صوتية.",
+     "url": "https://www.productioncrate.com/",
+     "tag": "مجاني محدود",
+     "price": "مجاني محدود",
+     "category": "لقطات فيديو",
+     "added": "2026-12-07"
+    },
+    {
+     "id": "itm-69a9f01b",
+     "type": "link",
+     "title": "Mult.dev (خرايط متحركة)",
+     "desc": "تعمل فيديو خريطة متحركة للسفر في دقايق من غير برنامج.",
+     "url": "https://mult.dev/",
+     "tag": "مجاني محدود",
+     "price": "مجاني محدود",
+     "category": "برامج المونتاج",
+     "added": "2026-12-07"
     }
    ],
    "categories": [
@@ -2144,6 +2130,72 @@ window.STUDIO_DATA = {
      "url": "https://www.sim.ai/",
      "category": "وكلاء ومساعدات AI",
      "added": "2026-12-04"
+    },
+    {
+     "id": "itm-0ff10b30",
+     "type": "link",
+     "title": "GraphicsFamily",
+     "desc": "موكابس وملفات PSD ولوجوهات مجانية جاهزة للتحميل.",
+     "url": "https://graphicsfamily.com/",
+     "tag": "مجاني",
+     "price": "مجاني",
+     "category": "تصميم وتعديل الصور",
+     "added": "2026-12-07"
+    },
+    {
+     "id": "itm-372935a0",
+     "type": "link",
+     "title": "Mockups-Design",
+     "desc": "موكابس مجانية بجودة عالية وتحميل مباشر من غير تسجيل.",
+     "url": "https://mockups-design.com/",
+     "tag": "مجاني",
+     "price": "مجاني",
+     "category": "تصميم وتعديل الصور",
+     "added": "2026-12-07"
+    },
+    {
+     "id": "itm-08e9dc88",
+     "type": "link",
+     "title": "Pixelbuddha",
+     "desc": "موارد جرافيك مجانية موكابس وخطوط وتكستشرز وإضافات.",
+     "url": "https://pixelbuddha.net/",
+     "tag": "مجاني",
+     "price": "مجاني",
+     "category": "تصميم وتعديل الصور",
+     "added": "2026-12-07"
+    },
+    {
+     "id": "itm-f3fafd9e",
+     "type": "link",
+     "title": "Resource Boy",
+     "desc": "موكابس وفرش وموارد تصميم مجانية بجودة عالية.",
+     "url": "https://resourceboy.com/",
+     "tag": "مجاني",
+     "price": "مجاني",
+     "category": "تصميم وتعديل الصور",
+     "added": "2026-12-07"
+    },
+    {
+     "id": "itm-49d0b327",
+     "type": "link",
+     "title": "Fbrushes",
+     "desc": "فرش فوتوشوب وباترنز وتكستشرز مجانية للتحميل.",
+     "url": "https://fbrushes.com/",
+     "tag": "مجاني",
+     "price": "مجاني",
+     "category": "تصميم وتعديل الصور",
+     "added": "2026-12-07"
+    },
+    {
+     "id": "itm-1ebd979c",
+     "type": "link",
+     "title": "Felo AI",
+     "desc": "بحث بالذكاء الاصطناعي بالعربي بيرجع مصادر مع الإجابة.",
+     "url": "https://felo.ai/ar/search",
+     "tag": "مجاني محدود",
+     "price": "مجاني محدود",
+     "category": "وكلاء ومساعدات AI",
+     "added": "2026-12-07"
     }
    ],
    "categories": [
@@ -2155,11 +2207,19 @@ window.STUDIO_DATA = {
   },
   {
    "id": "files",
-   "title": "ملفات",
+   "title": "ملفاتي",
    "icon": "⬇",
    "desc": "ملفات وموارد جاهزة للتحميل.",
    "cover": "assets/img/sections/files.svg",
    "items": [
+    {
+     "id": "itm-9b7c41de",
+     "type": "file",
+     "title": "تجميعة ستوكات",
+     "desc": "ملفات PNG و VECTOR و OVERLAY و BACKGROUND",
+     "url": "https://t.me/abdelmalek_studio/118",
+     "image": "assets/img/telegram-stock.jpg"
+    },
     {
      "id": "itm-a7d5c6e4",
      "type": "file",

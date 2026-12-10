@@ -29,6 +29,77 @@ function socialKey(url){
   if (/(^|\.)pinterest\.[a-z.]+$/.test(h)) return "pinterest";
   return "";
 }
+/* ---------- النبذة: سطر لكل سطر + اسم البراند بتدرّج الهوية + كشيدة في السطر الأخير ----------
+   النص في data.js بيفضل نص عادي مفصول بـ \n (اللوحة والتصدير بيشوفوه زي ما هو، مفيش كشيدة مخزّنة)، وهنا بس
+   بنلفّ كل سطر في عنصر لوحده، وبنطوّل السطر الأخير بحروف الكشيدة U+0640 لحد ما طرفه الشمال يقع على طرف
+   السطر اللي فوقه. لو فضلت كام بكسل بنقفلها بمسافة كلمات صغيرة على السطر الأخير لوحده. */
+const KASHIDA = "\u0640";
+const JOIN_FWD = /[\u0626\u0628-\u062E\u0633-\u063A\u0641-\u0647\u064A]/;   // حروف بتوصل اللي بعدها (مينفعش كشيدة بعد ا د ذ ر ز و ة ى)
+let ABOUT_LAST = "";                                                        // نص السطر الأخير زي ما هو في data.js
+let ABOUT_WIRED = false;
+const aboutTextW = node => { const r = document.createRange(); r.selectNodeContents(node); return r.getBoundingClientRect().width; };
+
+function renderAbout(about){
+  const lines = String(about ?? "").split("\n").map(l => l.trim()).filter(Boolean);
+  ABOUT_LAST = lines.length ? lines[lines.length - 1] : "";
+  $("#hAbout").innerHTML = lines.map((l, i) => {
+    const html = esc(l).replace(/Abdelmalek Studio/, m => `<span class="grad">${m}</span>`);
+    return `<span class="abline${i === lines.length - 1 ? " ablast" : ""}">${html}</span>`;
+  }).join("");
+  justifyAbout();
+  if (!ABOUT_WIRED) {          // إعادة الضبط لما الخط يتحمّل أو المقاس يتغيّر
+    ABOUT_WIRED = true;
+    const refit = () => { try { justifyAbout(); } catch (e) {} };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit).catch(() => {});
+    let t = 0;
+    addEventListener("resize", () => { clearTimeout(t); t = setTimeout(refit, 120); });
+  }
+}
+
+function justifyAbout(){
+  const el = $("#hAbout"); if (!el) return;
+  const lines = [...el.querySelectorAll(".abline")];
+  if (lines.length < 2 || !ABOUT_LAST) return;
+  const last = lines[lines.length - 1];
+  const words = ABOUT_LAST.split(/\s+/).filter(Boolean);
+  last.style.wordSpacing = "";
+  last.textContent = ABOUT_LAST;
+  const avail = el.clientWidth;
+  const target = Math.min(Math.max(...lines.slice(0, -1).map(aboutTextW)), avail - 0.5);
+  if (!(target > 1)) return;
+  const base = aboutTextW(last);
+  if (base >= target - 0.5) return;
+  const pts = [];
+  words.forEach((w, wi) => { for (let i = 1; i < w.length; i++) if (JOIN_FWD.test(w[i - 1])) pts.push([wi, i]); });
+  if (!pts.length) return;
+  const paint = k => {
+    const add = {};
+    for (let j = 0; j < k; j++) { const p = pts[Math.floor((j + 0.5) * pts.length / k)]; (add[p[0]] = add[p[0]] || []).push(p[1]); }
+    last.textContent = words.map((w, wi) => {
+      let s = w;
+      (add[wi] || []).sort((a, b) => b - a).forEach(i => { s = s.slice(0, i) + KASHIDA + s.slice(i); });
+      return s;
+    }).join(" ");
+  };
+  const lh = parseFloat(getComputedStyle(last).lineHeight) || 0;
+  const oneLine = () => !lh || last.getBoundingClientRect().height <= lh + 1.5;
+  paint(1);
+  const step = Math.max(0.5, aboutTextW(last) - base);
+  const kMax = Math.max(0, Math.min(pts.length, Math.floor((avail - 0.3 - base) / step)));
+  let k = Math.max(0, Math.min(kMax, Math.floor((target - base) / step)));
+  paint(k);
+  let w = aboutTextW(last);
+  while (w < target - 0.5 && k < kMax) { k++; paint(k); if (!oneLine()) { k--; paint(k); break; } w = aboutTextW(last); }
+  while (w > target + 0.5 && k > 0) { k--; paint(k); w = aboutTextW(last); }
+  const gap = target - w, spaces = words.length - 1;
+  if (gap > 0.2 && spaces > 0) {                                    // الباقي مسافة كلمات صغيرة على السطر ده بس
+    let ws = gap / spaces;
+    last.style.wordSpacing = ws.toFixed(2) + "px";
+    w = aboutTextW(last);
+    if (w > target + 0.3) last.style.wordSpacing = (ws * 0.5).toFixed(2) + "px";
+  }
+}
+
 /* بيرسم الجزء الثابت من الصفحة (اللوجو، الصورة، الاسم، النبذة، السوشيال، الفوتر) من SITE (جاية من data/data.js) */
 function renderProfile(SITE){
   const root = document.documentElement.style;
@@ -58,14 +129,17 @@ function renderProfile(SITE){
   $("#hName").innerHTML = parts.length > 1 ? `${esc(parts.slice(0, -1).join(" "))} <span class="grad">${esc(parts[parts.length - 1])}</span>` : esc(shownName);
   // اسم صاحب الموقع تحت الصورة + علامة التوثيق
   $("#owner").innerHTML = SITE.owner ? `<span>${esc(SITE.owner)}</span>${SITE.verified ? VERIFIED_SVG : ""}` : "";
-  $("#hTag").textContent = SITE.tagline;
-  $("#hAbout").textContent = SITE.about;
+  // سطر التخصص: علامة & بتاخد تدرّج البراند زي كلمة Studio في الاسم (النص في data.js بيفضل عادي)
+  $("#hTag").innerHTML = esc(SITE.tagline).replace(/&amp;/g, '<span class="amp">&amp;</span>');
+  // النبذة: كل سطر في عنصر لوحده، و«Abdelmalek Studio» بتاخد تدرّج الهوية، والسطر الأخير بيتطوّل كشيدة
+  renderAbout(SITE.about);
   // زرار "تواصل معنا" الأخضر تحت: بيفتح واتساب مباشرة، والرقم بيتاخد من لينك الواتساب في السوشيال
   const wa = (SITE.socials || []).find(s => socialKey(s.url) === "whatsapp");
   let waHref = "";
   if (wa) { try { const u = new URL(String(wa.url).trim()); if (!u.searchParams.has("text")) u.searchParams.set("text", "أهلاً، جيت من موقعك وعايز أتواصل معاك"); waHref = u.toString(); } catch (e) { waHref = safeUrl(wa.url); } }
   $("#contact").innerHTML = waHref ? `<a class="contact-btn" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" aria-label="تواصل معنا على واتساب"><svg viewBox="0 0 16 16" aria-hidden="true">${SOCIAL_ICONS.whatsapp}</svg><span>تواصل معنا</span></a>` : "";
   $("#socials").innerHTML = (SITE.socials || []).map(s => {
+    if (/^#[\w\-=&%.]+$/.test(String(s.url ?? "").trim())) return `<a class="mine" href="${esc(String(s.url).trim())}">${esc(s.label)}</a>`;   // لينك جوه الموقع نفسه (زي «شغلي») — بيتفتح في نفس التاب
     const k = socialKey(s.url), href = esc(safeUrl(s.url));
     return k ? `<a class="ico ico-${k}" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="${esc(s.label)}" title="${esc(s.label)}"><svg viewBox="0 0 16 16" aria-hidden="true">${SOCIAL_ICONS[k]}</svg></a>`
              : `<a href="${href}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`;

@@ -29,7 +29,8 @@ function cardHTML(it, idx){
   /* فيديو يوتيوب: الصورة المصغرة ظاهرة بره، والضغط على الكارت بيفتح الفيديو */
   const vid = it.type === "video" ? ytId(it.url) : "";
   const isChannel = /youtube\.com\/(@|channel\/|c\/|user\/)/i.test(String(it.url));
-  const label = it.type === "file" ? "تحميل / فتح ↗" : it.type === "video" ? "مشاهدة على يوتيوب ↗" : isChannel ? "افتح القناة ↗" : "افتح الموقع ↗";
+  const isTg = /^(t\.me|telegram\.me|telegram\.dog)$/i.test(siteHost(it.url));   /* لينك تليجرام: نقول للزائر إن الوجهة تليجرام قبل ما يدوس */
+  const label = it.type === "file" ? (isTg ? "افتح على تليجرام ↗" : "تحميل / فتح ↗") : it.type === "video" ? "مشاهدة على يوتيوب ↗" : isChannel ? "افتح القناة ↗" : "افتح الموقع ↗";
   if (vid) {
     const thumb = `<div class="thumb"><img src="${esc(ytThumb(it.url))}" data-fallback="${esc(ytThumb(it.url, "hqdefault"))}" alt="" loading="lazy"></div>`;
     return `<a class="card vcard" data-id="${esc(it.id || "")}"${it.autoTitle ? ` data-yt="${esc(vid)}"` : ""} href="${esc(safeUrl(it.url))}"${blank(it.url)}>${thumb}${tag}
@@ -46,6 +47,11 @@ function cardHTML(it, idx){
   /* لينك/ملف: كارت موحّد ونضيف — شارة السعر مثبتة فوق في نفس المكان دايمًا، لوجو الموقع + اسمه في سطر واحد، وسطر وصف واحد بس */
   const pv = priceOf(it);
   const pbadge = pv ? `<span class="pbadge${pv === "مجاني" ? " free" : pv === "مدفوع" ? " paid" : " ltd"}">${esc(pv)}</span>` : "";
+  /* لينك/ملف بصورة (زي تجميعة الستوكات): الصورة فوق الكارت زي كارت الفيديو، وشارة تليجرام فوق الصورة عشان الوجهة تبقى واضحة */
+  const limg = safeImg(it.image);
+  if (limg) return `<a class="card lcard has-img" data-id="${esc(it.id || "")}" href="${esc(safeUrl(it.url))}"${blank(it.url)}>${pbadge}
+    <div class="thumb sq"><img src="${esc(limg)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">${isTg ? `<span class="imark">تليجرام</span>` : ""}</div>
+    <h3>${siteIcon(it.url)}<span class="t">${esc(it.title)}</span></h3>${it.desc ? `<p>${esc(it.desc)}</p>` : ""}${it.type === "file" ? `<span class="go">${label}</span>` : ""}</a>`;
   return `<a class="card lcard" data-id="${esc(it.id || "")}" href="${esc(safeUrl(it.url))}"${blank(it.url)}>${pbadge}
     <h3>${siteIcon(it.url)}<span class="t">${esc(it.title)}</span></h3>${it.desc ? `<p>${esc(it.desc)}</p>` : ""}${it.type === "file" ? `<span class="go">${label}</span>` : ""}</a>`;
 }

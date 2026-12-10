@@ -233,7 +233,8 @@ const GICON = {
   prm: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/><path d="M13.5 6l-3 12"/></svg>`,
   res: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg>`,
   tools: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>`,
-  me: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M9 8V6a2 2 0 012-2h2a2 2 0 012 2v2"/><path d="M3 13h18"/></svg>`
+  me: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M9 8V6a2 2 0 012-2h2a2 2 0 012 2v2"/><path d="M3 13h18"/></svg>`,
+  files: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.8l2.2 2.6h7A2.5 2.5 0 0 1 21 10.1v6.4A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><path d="M12 11v5"/><path d="M9.6 13.6L12 16l2.4-2.4"/></svg>`
 };
 // التصنيفات الرئيسية (موبايل): كل واحد فيه أقسام فرعية من نفس الأقسام الموجودة — أي قسم جديد بيتضاف في أي تصنيف هنا أو بيروح لـ«مواقع مهمة» تلقائي
 const GROUPS = [
@@ -241,9 +242,12 @@ const GROUPS = [
   ["edu", "الشروحات والتعليم", ["video"]],
   ["crs", "كورسات مختارة بعناية", ["courses"]],
   ["prm", "البرومبتات", ["prompts"]],
-  ["res", "الاستوكات والموارد", ["images", "montage", "vector", "fonts", "files", "sites", "motion", "ideas"]],
+  ["res", "الاستوكات والموارد", ["images", "vector", "fonts", "montage", "motion", "sites", "ideas"]],
+  ["files", "ملفاتي", ["files"]],
   ["me", "شغلي", ["work"]]
 ];
+// تصنيفات بتفضل في GROUPS (عشان اسم التصنيف و«‹ الرئيسية» جوه القسم) من غير ما يبان ليها زرار في شريط الأقسام
+const TABS_SKIP = new Set(["me"]);   // «شغلي» بقى لينك جنب السوشيال (site.socials في data.js) مش زرار في الشريط
 let gsel = "";   // موبايل: التصنيف الرئيسي المفتوح (صفحة تصنيفاته الفرعية)
 const HOME_SECS = ["video", "prompts", "work"];
 const SLABEL = {images: "استوكات صور", montage: "فيديو وصوت ومونتاج", vector: "فيكتور وأيقونات", fonts: "خطوط", files: "ملفات للتحميل", "ai-both": "صور وفيديو AI", daily: "مساعد شخصي", sites: "مواقع هتحتاجها", motion: "تحريك وموشن", ideas: "أفكار وتغذية بصرية", "ai-images": "صور AI", "ai-video": "فيديو AI", courses: "كورسات مختارة بعناية"};
@@ -417,7 +421,7 @@ function renderTabs(){
   const cntOf = s => s.id === "all" ? SECTIONS.reduce((n, x) => n + (x.items || []).length, 0) : (s.items || []).length;
   // الأيقونة والعدد بيترسموا بـ CSS من data-i / data-n (نص الزرار نفسه = اسم القسم بس)
   if (isMobile()) {
-    const gs = mobileGroups(), onG = !view && active !== "all" ? groupOf(active) : null;
+    const gs = mobileGroups().filter(g => !TABS_SKIP.has(g.id)), onG = !view && active !== "all" ? groupOf(active) : null;
     const curG = gsel || (onG && onG.id);
     $("#tabs").innerHTML = gs.map(g => `<button class="chip gchip${curG === g.id ? " on" : ""}" aria-pressed="${curG === g.id}" ${g.secs.length > 1 ? `data-g="${esc(g.id)}"` : `data-id="${esc(g.secs[0].id)}"`} data-n="${g.secs.reduce((n, x) => n + x.items.length, 0)}">${GICON[g.id] || ""}<span>${esc(g.title)}</span></button>`).join("")
       + (hasNews() ? `<button class="chip newchip gchip${view === "new" ? " on" : ""}" aria-pressed="${view === "new"}" data-view="new">✦ آخر الإضافات</button>` : "");

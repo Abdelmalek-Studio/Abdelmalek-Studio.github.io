@@ -160,7 +160,7 @@ async function phase2Suite(b){
  // 6) حقول جديدة اختيارية: keywords / tool / image (نسخة مؤقتة من الموقع ببيانات معدّلة)
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"as-p2-"));fs.cpSync(ROOT+"/site",tmp+"/site",{recursive:true});
  const D2=JSON.parse(JSON.stringify(D));const pr=D2.sections.find(x=>x.id==="prompts"),pit=pr.items.find(i=>i.type==="prompt");
- pit.tool="Gemini / Nano Banana";pit.image="assets/img/photo.jpg";const lk=D2.sections[0].items[0];lk.keywords=["كلمةسرية","hiddenword"];
+ pit.tool="Gemini / Nano Banana";pit.image="assets/img/photo.jpg";const lk=D2.sections.find(x=>x.id==="daily").items[0];lk.keywords=["كلمةسرية","hiddenword"];
  const pit2=pr.items.filter(i=>i.type==="prompt")[1];pit2.image="assets/img/missing-xyz.webp";
  fs.writeFileSync(tmp+"/site/data/data.js","window.STUDIO_DATA = "+JSON.stringify(D2)+";\n");
  const c2=await b.newContext({viewport:{width:1366,height:900}});const p2=await c2.newPage();const e2=[];p2.on("pageerror",e=>e2.push(e.message));
@@ -204,8 +204,8 @@ async function phase3Suite(b){
  await p.goto(SITE);await p.waitForSelector("#tabs .chip", {state: "attached"});
  T("Telegram button in socials → t.me/abdelmalek_studio with icon",await p.locator('#socials a.ico-telegram[href="https://t.me/abdelmalek_studio"] svg').count()===1);
  T("Telegram opens safely in new tab (noopener)",/noopener/.test(await p.locator("#socials a.ico-telegram").getAttribute("rel")));
- const files=D.sections.find(x=>x.id==="files").items;
-await goS(p,"files");T("files section has both drive links",files.length===2&&files.every(f=>/^https:\/\/drive\.google\.com\/drive\/folders\//.test(f.url))&&await p.locator("#files .card").count()===2);
+ const files=D.sections.find(x=>x.id==="files").items, drives=files.filter(f=>/^https:\/\/drive\.google\.com\/drive\/folders\//.test(f.url)), tgStock=files.filter(f=>/^https:\/\/t\.me\//.test(f.url));
+await goS(p,"files");T("files section has both drive links + the Telegram stock card",files.length===3&&drives.length===2&&tgStock.length===1&&await p.locator("#files .card").count()===3);
  const linkable=all.filter(i=>i.type!=="prompt"&&/^https?:/.test(i.url||"")).length;
  let shN=0,cardN=0,badSec=[];for(const sc of D.sections.filter(x=>x.items.length)){await goS(p,sc.id);const cc=await p.locator("#content .cwrap").count(),sb=await p.locator(".sharebtn").count();shN+=sb;cardN+=cc;if(cc&&sb!==cc)badSec.push(sc.id+" "+sb+"/"+cc)}   // الأقسام الأم (كورسات) بتعرض تصنيفات فرعية مش كروت، فالمهم إن كل كارت ظاهر عليه زرار مشاركة
  T("share button on every rendered card ("+cardN+" of "+all.length+" items; parents show sub-categories) incl. prompts (permalink)",badSec.length===0&&cardN>0&&shN===cardN,badSec.join(" | "));await goS(p,"");
@@ -303,7 +303,7 @@ async function phase4Suite(b){
  T("contact button → WhatsApp direct",await p.evaluate(()=>{const a=document.querySelector("#contact a.contact-btn");return !!a&&/^https:\/\/wa\.me\/\d+/.test(a.href)&&a.textContent.includes("تواصل معنا")}));
  T("admin folder is NOT inside site/ (public)",!fs.existsSync(ROOT+"/site/admin")&&!require("child_process").execSync("find "+ROOT+"/site -iname '*admin*' | wc -l").toString().trim().replace(/0/,""));
  T("site loads from file://, no JS errors",errs.length===0,errs.join(";"));
- const colsW=await p.evaluate(()=>innerWidth),colsN=colsW<561?2:colsW<900?3:colsW<1200?4:colsW<1600?5:6,secN=id=>D.sections.find(x=>x.id===id).items.length,HN=secN("video")+Math.min(secN("prompts"),Math.max(6,colsN*2))+Math.min(secN("work"),Math.max(4,colsN));
+ const colsW=await p.evaluate(()=>innerWidth),colsN=colsW<561?2:colsW<900?3:colsW<1200?4:colsW<1600?5:6,secN=id=>D.sections.find(x=>x.id===id).items.length;
  T("home = intro + 6 main categories only: no cards outside; all "+NI+" items stay reachable via categories",await p.locator(".card").count()===0);
  T("6 main category chips (+ optional what's-new chip)",await p.locator("#tabs .chip:not(.newchip)").count()===6);
  // search
@@ -357,7 +357,8 @@ async function phase4Suite(b){
  await p.evaluate(()=>{location.hash="#s=prompts"});await p.waitForTimeout(500);T("prompt cards show no prompt text outside",(await p.locator(".pcard").first().innerText()).indexOf("PROJECT")<0&&await p.locator(".pcard .copy").count()===0);
  T("section title is English 'Prompts' (no Arabic word)",!/[\u0600-\u06FF]/.test(await p.locator("#prompts h2").innerText()));
  await p.evaluate(()=>{location.hash="#s=video"});await p.waitForTimeout(500);
- T("video cards show thumbnails outside (4)",await p.locator(".vcard .thumb img").count()===4);   // تغيير مقصود (طلب المستخدم): اتضاف فيديو رابع لقسم الفيديوهات
+ const VN=D.sections.find(s=>s.id==="video").items.filter(i=>/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/.test(i.url)).length;   // عدد فيديوهات القسم من البيانات نفسها (مش رقم ثابت) — بيتزوّد لوحده مع كل فيديو جديد
+ T("video cards show thumbnails outside ("+VN+")",await p.locator(".vcard .thumb img").count()===VN);
  T("video cards link to the YouTube videos",(await p.locator(".vcard").evaluateAll(a=>a.map(x=>x.href))).every(h=>/youtu\.be\//.test(h)));
  await p.evaluate(()=>{location.hash="#s=prompts"});await p.waitForTimeout(500);
  const open=async n=>{await p.locator(".pcard").nth(n).click();await p.waitForSelector(".modal.show");};
@@ -821,9 +822,9 @@ async function phase4Suite(b){
  T("valid photo: same size and object-fit as before (cover, square)",heroOK);
  await c2.close();
  // غلاف قسم مش موجود → الغلاف الافتراضي (من غير صورة مكسورة)
- {let s=dtxt.replace('"cover": "assets/img/sections/work.svg"','"cover": "assets/img/sections/nope.jpg"');fs.writeFileSync(X+"/data/data.js",s);const c=await b.newContext();const pg=await c.newPage();await pg.goto("file://"+X+"/index.html#s=work");await pg.waitForSelector("#work");await pg.evaluate(()=>document.querySelector("#work").scrollIntoView({block:"center"}));await pg.waitForFunction(()=>!document.querySelector("#work .sec-head").classList.contains("has-cover"),null,{timeout:4000}).catch(()=>{});await pg.waitForTimeout(300);
-  const cv=await pg.evaluate(()=>({n:document.querySelectorAll("img.sec-cover").length,first:document.querySelector("#work .sec-head").classList.contains("has-cover")}));
-  T("missing section cover → banner still renders (title visible), no broken image shown",await pg.locator("#work .sec-head h2").isVisible()&&await pg.evaluate(()=>[...document.querySelectorAll("img.sec-cover")].every(i=>getComputedStyle(i).display==="none"||i.naturalWidth>0)),JSON.stringify(cv));await c.close();}
+ {let s=dtxt.replace('"cover": "assets/img/sections/sites.svg"','"cover": "assets/img/sections/nope.jpg"');fs.writeFileSync(X+"/data/data.js",s);const c=await b.newContext();const pg=await c.newPage();await pg.goto("file://"+X+"/index.html#s=sites");await pg.waitForSelector("#sites");await pg.evaluate(()=>document.querySelector("#sites").scrollIntoView({block:"center"}));await pg.waitForFunction(()=>!document.querySelector("#sites .sec-head").classList.contains("has-cover"),null,{timeout:4000}).catch(()=>{});await pg.waitForTimeout(300);
+  const cv=await pg.evaluate(()=>({n:document.querySelectorAll("img.sec-cover").length,first:document.querySelector("#sites .sec-head").classList.contains("has-cover")}));
+  T("missing section cover → banner still renders (title visible), no broken image shown",await pg.locator("#sites .sec-head h2").isVisible()&&await pg.evaluate(()=>[...document.querySelectorAll("img.sec-cover")].every(i=>getComputedStyle(i).display==="none"||i.naturalWidth>0)),JSON.stringify(cv));await c.close();}
  fs.writeFileSync(X+"/data/data.js",dtxt);
  // البحث بالنطاق
  ctx=await b.newContext();p=await ctx.newPage();await p.goto(SITE);await p.waitForSelector("#tabs .chip", {state: "attached"});

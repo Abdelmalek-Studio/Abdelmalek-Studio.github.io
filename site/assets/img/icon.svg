@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="499.8564" y1="391.0826" x2="499.8564" y2="658.8845">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="52.7 328.1 894.5 345.7"><linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="499.8564" y1="391.0826" x2="499.8564" y2="658.8845">
 	<stop  offset="0" style="stop-color:#FCEF44"/>
 	<stop  offset="0.0957" style="stop-color:#FCDE33"/>
 	<stop  offset="0.2159" style="stop-color:#FCD222"/>
 	<stop  offset="0.3398" style="stop-color:#FDCA17"/>
 	<stop  offset="0.4717" style="stop-color:#FDC713"/>
 	<stop  offset="1" style="stop-color:#F58220"/>
-</linearGradient><rect width="1000" height="1000" rx="220" fill="#0c0c10"/><g transform="translate(500 500) scale(1.06) translate(-500 -500)"><path fill="url(#SVGID_1_)" d="M915.39,643.04c-7.86,12.32-21.27,19.76-35.87,19.9c-17.16,0.17-32.76-9.83-39.74-25.47
+</linearGradient><g transform="translate(500 500) scale(1.06) translate(-500 -500)"><path fill="url(#SVGID_1_)" d="M915.39,643.04c-7.86,12.32-21.27,19.76-35.87,19.9c-17.16,0.17-32.76-9.83-39.74-25.47
 	c-11.98-26.86-23.22-52.8-33.4-77.1l-0.02-0.03c-2.68-6.43-5.32-12.98-8.13-19.93c-11.6-28.73-24.76-61.29-40.82-85.31
 	c-16.34-24.43-33.14-36.22-51.34-36.04c-10.17,0.1-19.65,5.41-29.85,16.72c-10.81,11.99-20.9,28.93-31.58,46.88
 	c-13.89,23.33-28.25,47.45-47.37,66.78c-23.21,23.46-48.96,35.02-78.71,35.31c-20.51,0.2-39.47-6.77-57.94-21.31

@@ -8,7 +8,7 @@ const D = L.loadData(L.path.join(L.SITE_DIR, "data/data.js")), ALL = D.sections.
   const favView = async p => { await p.click("#favnav"); await p.waitForSelector("#favorites"); };
   const cards = p => p.locator("#content .cwrap").count();
   const chips = p => p.locator("[data-gchip]").allInnerTexts();
-  const FS = D.sections.find(x => x.items.filter(i => i.id).length >= 6), ids = FS.items.filter(i => i.id).slice(0, 6).map(i => i.id)   /* الرئيسية من غير كروت → بنفتح قسم فيه الكروت */, OLD = JSON.stringify([...ids.slice(0, 3), "itm-deleted-long-ago"]);
+  const FS = D.sections.find(x => !x.tilesOnly && x.items.filter(i => i.id && i.type === "link").length >= 6), ids = FS.items.filter(i => i.id).slice(0, 6).map(i => i.id)   /* الرئيسية من غير كروت → بنفتح قسم فيه الكروت */, OLD = JSON.stringify([...ids.slice(0, 3), "itm-deleted-long-ago"]);
 
   /* ===== المفضلة القديمة (قبل ظهور المجموعات) ===== */
   let p = await env.mk(); await p.goto(BASE); await p.evaluate(v => localStorage.setItem("as-fav", v), OLD); await p.reload(); await p.waitForSelector("#tabs .chip", {state: "attached"}); await L.go(p, FS.id);

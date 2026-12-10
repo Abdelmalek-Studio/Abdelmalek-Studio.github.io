@@ -81,7 +81,11 @@ const srv = http.createServer((q, r) => {   // سيرفر ثابت: الموقع
   T("keyboard: ArrowDown + Enter picks a suggestion", (await p.inputValue("#q")).length > 0 && await cards(p) > 0);
   await p.fill("#q", "canva"); await p.keyboard.press("Escape"); await p.keyboard.press("Escape");
   T("keyboard: Esc closes suggestions then clears search", await p.inputValue("#q") === "" && await cards(p) === homeN(D));
-  await p.fill("#q", "canva"); await p.waitForSelector("#suggest:not([hidden])", {timeout: 4000 * CIWAIT});
+  // سباق تايمر الـ blur: blur على المربع بيسلّح setTimeout(hideSuggest, 120) وممكن ينفّذ بعد ما نكتب فيقفل الاقتراحات اللي لسه ظاهرة
+  // (شوفناه بيفشل 1 من 3 مرات). بنستنى التايمر يخلص الأول وبعدين بنعيد نفس حدث الكتابة (نفس مسار showSuggest) — القيمة ما بتتغيرش وشرط الظهور زي ما هو.
+  await p.fill("#q", "canva"); await p.waitForTimeout(200);
+  await p.evaluate(() => { const q = document.querySelector("#q"); q.focus(); q.dispatchEvent(new InputEvent("input", {bubbles: true})); });
+  await p.waitForSelector("#suggest:not([hidden])", {timeout: 4000 * CIWAIT});
   await p.waitForSelector("#content .cwrap .card", {timeout: 4000 * CIWAIT});   // النتائج ظهرت فعلًا قبل Enter (انتظار حتمي بدل افتراض التوقيت)
   await p.keyboard.press("Escape");
   await p.waitForSelector("#suggest", {state: "hidden", timeout: 4000 * CIWAIT});   // الاقتراحات اتقفلت فعلًا قبل ما نبعت Enter

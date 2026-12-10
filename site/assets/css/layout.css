@@ -20,18 +20,25 @@ header.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);backgroun
 .verified{width:19px;height:19px;flex:none;filter:drop-shadow(0 2px 6px rgba(29,155,240,.45))}
 .intro{flex:1;min-width:260px}
 .hero p.tag{color:var(--text);font-weight:600;margin:14px 0 6px}
-.hero p.about{color:var(--muted);max-width:620px}
+.hero p.about{color:var(--muted);max-width:620px;white-space:pre-line}
 .socials{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
 .socials a{padding:7px 16px;border:1px solid var(--line);border-radius:999px;font-size:14px;transition:.2s}
 .socials a:hover{border-color:var(--accent);color:var(--accent-ink)}
 .socials a.ico{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--card)}
 .socials a.ico svg{width:20px;height:20px;fill:currentColor;stroke:none}
 .socials a.ico:hover{transform:translateY(-2px)}
+.socials a.mine{display:inline-flex;align-items:center;margin:0 4px;font-weight:700}   /* لينك داخلي في صف السوشيال (زي «شغلي») */
 /* لون كل منصة الحقيقي عند المرور */
 .socials a.ico-youtube:hover{color:#ff0033;border-color:#ff0033}.socials a.ico-instagram:hover{color:#e4405f;border-color:#e4405f}
 .socials a.ico-facebook:hover{color:#1877f2;border-color:#1877f2}.socials a.ico-linkedin:hover{color:#0a66c2;border-color:#0a66c2}
 .socials a.ico-tiktok:hover{color:#25f4ee;border-color:#25f4ee}.socials a.ico-whatsapp:hover{color:#25d366;border-color:#25d366}
 .socials a.ico-telegram:hover{color:#26a5e4;border-color:#26a5e4}.socials a.ico-behance:hover{color:#1769ff;border-color:#1769ff}.socials a.ico-pinterest:hover{color:#e60023;border-color:#e60023}
+/* ألوان المنصّات الرسمية على الأيقونة نفسها (الشيب كما هو) */
+.socials a.ico-youtube{color:#FF0000}.socials a.ico-facebook{color:#1877F2}.socials a.ico-whatsapp{color:#25D366}
+.socials a.ico-linkedin{color:#0A66C2}.socials a.ico-pinterest{color:#E60023}.socials a.ico-behance{color:#1769FF}
+.socials a.ico-telegram{color:#229ED9}
+.socials a.ico-instagram svg{fill:url(#ig-grad)}
+.socials a.ico-tiktok svg{fill:url(#tt-grad)}
 nav.tabs{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:0}
 .chip{flex:none;padding:7px 17px;min-height:38px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;font:inherit;font-size:14px;font-weight:600;transition:.2s}
 .chip:hover{color:var(--text)}

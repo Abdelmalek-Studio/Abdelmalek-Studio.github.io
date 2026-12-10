@@ -30,6 +30,8 @@ const isHttpUrl = u => {
 // مسار ملف جوه الموقع (زي ملف الـ CV): assets/...
 const isLocalAsset = u => isStr(u) && /^assets\/[\w\-./%]+$/.test(u.trim()) && !u.includes("..");
 const isSocialUrl = u => isHttpUrl(u) || (isStr(u) && /^mailto:[^\s@]+@[^\s@]+$/i.test(u.trim()));
+// لينك جوه الموقع نفسه (زي #s=work) — بيتسمح بيه في أزرار التواصل عشان تودّي لقسم، مش موقع خارجي
+const INPAGE_RE = /^#[\w\-=&%.]+$/;
 // كود لون: #RGB أو #RRGGBB (مثال #FDC713)
 const isHexColor = c => isStr(c) && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(c.trim());
 // مسار صورة محلي (نسبي من مجلد site): من غير .. ولا / في الأول ولا بروتوكول، وبامتداد صورة
@@ -43,7 +45,7 @@ function linkProblem(u, opts = {}){
   if (isBlank(u)) return "اللينك فاضي";
   if (!isStr(u)) return wrongType("اللينك", u);
   if (BAD_SCHEMES.test(u)) return `اللينك «${u}» غير آمن (مسموح https:// أو http:// بس)`;
-  if (isHttpUrl(u) || (opts.local && isLocalAsset(u)) || (opts.mail && isSocialUrl(u))) return "";
+  if (isHttpUrl(u) || (opts.local && isLocalAsset(u)) || (opts.mail && isSocialUrl(u)) || (opts.inpage && isStr(u) && INPAGE_RE.test(u.trim()))) return "";
   return `اللينك «${u}» مش صحيح (لازم يبدأ بـ https://)`;
 }
 const IMG_HINT = "استخدم مسار زي assets/img/sections/x.jpg (امتداد صورة، من غير .. أو /) أو لينك https";
@@ -107,7 +109,7 @@ function runChecks(site, sections, add){
       const w = `${P} — زرار التواصل رقم ${i+1}${isObj(s) && isStr(s.label) && s.label.trim() ? " «" + s.label.trim() + "»" : ""}`;
       if (!isObj(s)) { A(w, "شكله غلط (لازم يكون فيه اسم ولينك)"); return; }
       txt(s.label, true, "الاسم", "الاسم فاضي", w);
-      const lp = linkProblem(s.url, {mail: true}); if (lp) A(w, lp);
+      const lp = linkProblem(s.url, {mail: true, inpage: true}); if (lp) A(w, lp);
     });
   }
 

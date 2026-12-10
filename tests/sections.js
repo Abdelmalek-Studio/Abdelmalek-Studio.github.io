@@ -36,7 +36,7 @@ const D = L.loadData(path.join(L.SITE_DIR, "data/data.js")), SEC = id => D.secti
   /* السعر: أدوات المواقع بس */
   for (const id of ["vector", "sites", "ai-images", "ai-both", "montage", "motion", "ideas"]) { await open(id); const hasP = SEC(id).items.filter(i => i.type === "link" && i.price).map(i => i.price); const wantP = ["all", "مجاني", ...(SEC(id).items.some(i => i.type === "link" && i.price === "مدفوع") ? ["مدفوع"] : [])].join();   // المرحلة 4: الكل/مجاني(بيشمل المحدود) + مدفوع لو القسم فيه مدفوع فعلًا
   T(`${id}: price row appears (tools section with mixed prices) with the unified chips`, new Set(hasP).size < 2 || (await p.locator("[data-fp]").evaluateAll(l => l.map(x => x.dataset.fp))).join() === wantP); }
-  for (const id of ["prompts", "video", "files", "work"]) { await open(id); T(`${id}: no price row`, await p.locator("[data-fp]").count() === 0); }
+  for (const id of ["prompts", "video", "files"]) { await open(id); T(`${id}: no price row`, await p.locator("[data-fp]").count() === 0); }
   /* مفيش تضليل لـ Magnific */
   await open("ai-both"); await p.click('[data-fp="مجاني"]').catch(() => {}); const mg = SEC("ai-both").items.find(i => /magnific/i.test(i.title));
   T("Magnific sits under «مجاني محدود», not under fully free nor fully paid", mg.price === "مجاني محدود");

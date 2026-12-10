@@ -50,8 +50,20 @@ section.sec + section.sec::before{background:linear-gradient(90deg,transparent,v
 /* ---------- الهيرو ---------- */
 .hero{padding:clamp(28px,4.5vw,64px) 0 clamp(20px,3vw,40px);gap:clamp(24px,4vw,72px);align-items:center;flex-wrap:wrap}
 .hero h1{font-size:clamp(38px,5.6vw,104px)}
-.hero p.tag{font-size:clamp(17px,1.6vw,26px)}
-.hero p.about{font-size:clamp(15px,1.15vw,19px);max-width:720px}
+.hero p.tag{font-size:calc(clamp(38px,5.6vw,104px) * .532)}
+/* علامة & في سطر التخصص: نفس تدرّج البراند بتاع كلمة Studio في العنوان */
+.hero p.tag .amp{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+:root[data-theme="light"] .hero p.tag .amp{background:linear-gradient(90deg,#E8740C,#C25A00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+
+.hero p.about{font-size:clamp(15px,1.15vw,19px);font-weight:700;max-width:720px;white-space:pre-line;text-wrap:pretty}
+/* اسم البراند جوه النبذة: نفس تدرّج كلمة Studio في العنوان الرئيسي، سطر واحد ومتّصل بالجملة (مفيش padding ولا تغيير في المقاس) */
+.hero p.about .abline{display:block}
+.hero p.about .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+:root[data-theme="light"] .hero p.about .grad{background:linear-gradient(90deg,#E8740C,#C25A00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+
+/* العنوان والتخصص في غلاف واحد: على الكمبيوتر الغلاف بيختفي (display:contents) فبيفضلوا عناصر شبكة عادية زي الأول،
+   وعلى الموبايل بيلفّوا عمود واحد جنب الصورة (تحت في @media(max-width:560px)) */
+.hero .titles{display:contents}
 .controls .filters,.filters{backdrop-filter:blur(10px)}
 
 @media(prefers-reduced-motion:reduce){body::before{transition:none}}
@@ -129,10 +141,13 @@ body.fav-mode .cgroup{display:none}
 .controls .filters .fgroup{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .controls .filters .fchip.clearall{align-self:flex-start}
 
-/* ---------- الاسم العربي تحت الصورة: بعرض الصورة بالظبط + علامة التوثيق ---------- */
-.who{--av:clamp(150px,17vw,300px);width:var(--av)}
-.owner{width:100%;justify-content:center;gap:.32em;font-size:calc(var(--av) * .104);font-weight:800;line-height:1.15;white-space:nowrap;letter-spacing:0}
-.owner .verified{width:1.15em;height:1.15em}
+/* ---------- الاسم العربي تحت الصورة: بنفس عرض الصورة بالمليمتر + علامة التوثيق ----------
+   --avw = عرض إطار الصورة من بره (الصورة + الحشو + الحافة) = عرض صف الاسم بالظبط، والصورة نفسها بتاخد --av.
+   --ownk = عرض صف الاسم عند حجم خط 1px مقسوم على 1 (مقاس بالخط الفعلي)، فحجم الخط = عرض الصورة ÷ --ownk.
+   النتيجة: الصف بعرض الصورة، ومتوسّط عليها، والاسم سطر واحد جوّاه على أي شاشة، من غير قص ولا سكرول أفقي. */
+.who{--av:clamp(120px,13vw,168px);--avpad:6px;--avw:calc(var(--av) + var(--avpad) * 2 + 2px);--ownk:9.78;width:var(--avw)}
+.owner{width:100%;justify-content:center;text-align:center;gap:.32em;margin-top:.28em;font-size:calc(var(--avw) / var(--ownk));font-weight:800;line-height:1.15;white-space:nowrap;letter-spacing:0}
+.owner .verified{width:1.15em;height:1.15em;flex:none;filter:drop-shadow(0 0 7px rgba(29,155,240,.55))}
 .controls .filters .fchip b{margin-inline-start:8px;font-weight:800}
 
 /* ---------- بانر القسم (.sec-head): الخط واللون هنا؛ المقاسات (الارتفاع/الحشو/الغلاف/التدرج) في layout.css فقط ----------
@@ -199,12 +214,12 @@ section.sec + section.sec{margin-top:34px}
 
   /* الهيرو: الصورة صغيرة جنب الاسم بدل ما تاخد نص الشاشة، والصفحة تبان بعدها على طول */
   .hero{padding:16px 0 12px;gap:12px}
-  .hero .who{flex-direction:row;align-items:center;gap:12px;width:100%}
-  .hero .owner{width:auto;flex:1 1 auto;min-width:0;justify-content:flex-start;font-size:15px}
+  .hero .who{flex-direction:row;align-items:center;gap:12px;width:var(--avw)}
+  .hero .owner{width:100%;flex:none;min-width:0;justify-content:center;text-align:center;font-size:calc(var(--avw) / var(--ownk));margin-top:0}
   .hero .intro{width:100%;min-width:0}
   .hero h1{font-size:27px;line-height:1.05}
-  .hero p.tag{font-size:14px;margin:8px 0 4px;line-height:1.6}
-  .hero p.about{font-size:12.5px;line-height:1.75}
+  .hero p.tag{font-size:calc(27px * .532);margin:8px 0 4px;line-height:1.6}
+  .hero p.about{font-size:12.5px;line-height:1.75;white-space:pre-line}
   /* السوشيال: أيقونات أصغر في صفوف مترتبة، والصف الأخير متوسّط */
   .socials{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 0;margin-top:14px}
   .socials a.ico{width:40px;height:40px;margin:0 calc((20% - 40px) / 2);flex:none}
@@ -245,17 +260,33 @@ section.sec + section.sec{margin-top:34px}
 :root[data-theme="light"] .filters .fchip.on b{color:var(--text)}
 
 
-  /* الهيرو: الصورة والاسم على جنب، والعنوان والتخصص على الجنب التاني، والتعريف تحتهم بعرض الشاشة، والسوشيال صف واحد */
+  /* الهيرو: على الموبايل الصورة والاسم فوق يمين، وتحتها العنوان والتخصص والتعريف بعرض الشيرو.
+     على اللابتوب/التابلت (min-width:701px تحت) العنوان والتخصص بيرجعوا جنب الصورة في العمود الشمال،
+     والتعريف تحتهم في نفس العمود — من غير أي تغيير في المقاسات ولا في النصوص. */
   .hero{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:8px;align-items:start;padding:14px 0 8px}
-  .hero .who{grid-column:1;grid-row:1 / span 2;flex-direction:column;align-items:center;gap:6px;width:auto}
+  .hero .who{grid-column:1;grid-row:1;flex-direction:column;align-items:center;gap:6px;width:var(--avw)}
   .hero .intro{display:contents}
-  .hero h1{grid-column:2;margin:0;align-self:end;font-size:24px;line-height:1.15}
-  .hero p.tag{grid-column:2;margin:0;align-self:start;font-size:14px;line-height:1.5;font-weight:700}
-  .hero p.about{grid-column:1 / -1;margin:2px 0 0;font-size:13px;line-height:1.85}
-  .hero .socials{grid-column:1 / -1;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:0;margin:8px 0 0}
+  .hero h1{grid-column:1 / -1;grid-row:2;margin:0;align-self:end;font-size:24px;line-height:1.15}
+  .hero p.tag{grid-column:1 / -1;grid-row:3;margin:0;align-self:start;font-size:calc(24px * .516);line-height:1.5;font-weight:700}
+  .hero p.about{grid-column:1 / -1;grid-row:4;margin:2px 0 0;font-size:13px;line-height:1.85;white-space:pre-line}
+  .hero .socials{grid-column:1 / -1;grid-row:5;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:0;margin:8px 0 0}
   .hero .socials a.ico{width:auto;flex:1 1 0;max-width:36px;aspect-ratio:1;height:auto;margin:0}
   .hero .socials a.ico svg{width:55%;height:55%}
-  .hero .owner{width:96px;flex:none;justify-content:center;text-align:center;font-size:11.5px;line-height:1.35}
+  .hero .owner{width:100%;max-width:100%;flex:none;justify-content:center;text-align:center;font-size:calc(var(--avw) / var(--ownk));line-height:1.3;margin-top:.6em;white-space:nowrap;align-self:center;text-shadow:0 0 10px rgba(255,255,255,.30)}
+
+/* الموبايل (≤560): الهيرو بيعكس اللابتوب — الصورة والاسم يمين، والعنوان والتخصص شمالها في العمود الضيّق،
+   والتعريف تحتهم بعرض الشيرو كله. عمود النص عرضه = عرض الشيرو − عرض الصورة (108) − الفاصل (12) = 100vw − 156،
+   وكل 1px في حجم خط العنوان ≈ 8.2px عرض، فالحجم محسوب من عرض العمود بالظبط عشان ميكسرش سطر وميطلعش بره. */
+@media(max-width:560px){
+  .hero{grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:start}
+  .hero .who{grid-column:1;grid-row:1}
+  .hero .titles{display:flex;flex-direction:column;grid-column:2;grid-row:1;min-width:0;position:relative;z-index:1;gap:4px}
+  .hero h1{font-size:min(24px,calc((100vw - 156px) / 8.4));line-height:1.1;white-space:nowrap;margin:0;align-self:stretch}
+  .hero p.tag{margin:0;font-size:max(11px,calc(min(24px,calc((100vw - 156px) / 8.4)) * .516));line-height:1.3;font-weight:700;align-self:stretch}
+  .hero p.about{grid-column:1 / -1;grid-row:2;margin:12px 0 0}
+  .hero .socials{grid-column:1 / -1;grid-row:3}
+}
+/* الموبايل والتابلت: مفيش رسمة في الهيرو خالص (قرار محمود: الهيرو مضغوط والرسمة كانت بتضعّف قراية التعريف) */
 
   /* التصنيفات الرئيسية: 3 في الصف، كبيرة ومريحة للمس، بأيقونات متناسقة */
   .cgroup{position:static;padding:10px var(--pad);margin-bottom:12px}
@@ -379,10 +410,16 @@ section.sec + section.sec{margin-top:34px}
 }
 @media(min-width:701px){
   .hero{column-gap:28px;padding:34px 0 18px}
+  /* العنوان والتخصص جنب الصورة، والتعريف تحتهم في نفس العمود */
+  .hero .who{grid-row:1 / span 3}
+  .hero h1{grid-column:2;grid-row:1}
+  .hero p.tag{grid-column:2;grid-row:2}
+  .hero p.about{grid-column:2;grid-row:3;width:100%}
+  .hero .socials{grid-row:4}
   .hero h1{font-size:clamp(34px,4.4vw,56px);line-height:1.1}
-  .hero p.tag{font-size:clamp(16px,1.8vw,22px)}
-  .hero p.about{font-size:clamp(14px,1.25vw,16.5px);max-width:860px;line-height:1.95}
-  .hero .owner{width:clamp(120px,13vw,168px);font-size:13px}
+  .hero p.tag{font-size:calc(clamp(34px,4.4vw,56px) * .46)}
+  .hero p.about{font-size:clamp(14px,1.25vw,16.5px);max-width:max(326px,calc(clamp(34px,4.4vw,56px) * 8.26));margin-left:auto;margin-right:0;line-height:1.95;white-space:pre-line}
+  .hero .owner{width:100%;font-size:calc(var(--avw) / var(--ownk));margin-top:.55em;text-shadow:0 0 12px rgba(255,255,255,.30)}
   .hero .socials{justify-content:flex-start;gap:14px}
   .hero .socials a.ico{flex:none;width:44px;max-width:none;height:44px}
   #tabs{gap:12px}
@@ -483,6 +520,15 @@ html:not(.ready) #tabs .chip:nth-child(6){animation-delay:.3s}
 .grid .lcard .ficon{width:30px;height:30px;border-radius:9px}
 .grid .lcard p{-webkit-line-clamp:1}
 
+/* كارت ملف فيه صورة (تجميعة الستوكات على تليجرام): الصورة تبدأ من أول الكارت زي كارت الفيديو، مربّعة عشان تبان كاملة من غير قص،
+   وشارة «تليجرام» على الصورة عشان الزائر يعرف الوجهة قبل ما يدوس. باقي الكروت زي ما هي. */
+.grid .lcard.has-img{padding-top:16px}
+.grid .lcard.has-img .thumb{aspect-ratio:1/1;background:var(--card2)}
+.imark{position:absolute;z-index:2;bottom:10px;inset-inline-start:10px;font-size:11.5px;font-weight:800;line-height:1.95;padding:0 12px;border-radius:999px;background:#229ED9;color:#fff;box-shadow:0 8px 18px -8px rgba(0,0,0,.65)}
+/* القسم اللي فيه كارت صورة: الكروت التانية تفضل بطولها الطبيعي بدل ما تتمدد لطول الصورة (التمدد كان بيسيب فراغ كبير جوه كروت درايف) */
+.grid:has(> .cwrap > .card.has-img){align-items:start}
+.grid:has(> .cwrap > .card.has-img) > .cwrap{height:auto}
+
 @media(max-width:560px){
   .pbadge{top:12px;inset-inline-start:12px;font-size:10.5px;padding:1px 9px}
 }
@@ -490,12 +536,13 @@ html:not(.ready) #tabs .chip:nth-child(6){animation-delay:.3s}
 /* ===== صورة الملف الشخصي — مكان واحد بس للإطار والمقاسات =====
    إطار داكن بلون سطح الموقع + حافة رفيعة + مسافة داخلية + ظل ناعم. من غير تدرّجات ولا حركة ولا توهّج.
    الزوايا متداخلة بانتظام: نصف قطر الإطار = نصف قطر الصورة + المسافة الداخلية. */
-.avatar-ring{--pad:6px;--r:28px;padding:var(--pad);border-radius:calc(var(--r) + var(--pad));background:var(--card);border:1px solid var(--line);box-shadow:0 16px 28px -14px rgba(0,0,0,.55),0 2px 5px rgba(0,0,0,.25)}
-.avatar{--s:clamp(120px,13vw,168px);width:var(--s);height:var(--s);border-radius:var(--r);font-size:clamp(40px,5vw,64px);border:0;box-shadow:none;background:var(--card2)}
+.avatar-ring{--pad:var(--avpad,6px);--r:28px;padding:var(--pad);border-radius:calc(var(--r) + var(--pad));background:var(--card);border:1px solid var(--line);box-shadow:0 16px 28px -14px rgba(0,0,0,.55),0 2px 5px rgba(0,0,0,.25)}
+.avatar{--s:var(--av,clamp(120px,13vw,168px));width:var(--s);height:var(--s);border-radius:var(--r);font-size:clamp(40px,5vw,64px);border:0;box-shadow:none;background:var(--card2)}
 :root[data-theme="light"] .avatar-ring{box-shadow:0 14px 24px -14px rgba(60,40,10,.28),0 2px 4px rgba(60,40,10,.12)}
 @media (max-width:700px){
-  .avatar-ring{--pad:5px;--r:21px}
-  .avatar{--s:96px;font-size:34px}
+  .who{--av:96px;--avpad:5px;--ownk:9.64}
+  .avatar-ring{--r:21px}
+  .avatar{font-size:34px}
 }
 
 /* ===== موبايل: جوه أي قسم أو تصنيف فرعي، التصنيفات الستة مضغوطة (3 في الصف) عشان المحتوى يبان في أول شاشة. الرئيسية بتفضل صفوف كاملة ===== */
@@ -525,3 +572,12 @@ html:not(.ready) #tabs .chip:nth-child(6){animation-delay:.3s}
 /* ---------- الخانة الرئيسية المضغوطة: نفس ألوان التوهّج اللي في الخلفية (hue بتاع القسم) بدل الألوان الثابتة ---------- */
 #tabs .chip.on{background:hsl(var(--h,40) 90% 55%/.22)!important;color:#fff!important;box-shadow:inset 0 0 0 2px hsl(var(--h,40) 90% 60%/.95),0 12px 28px -14px hsl(var(--h,40) 95% 55%/.6)!important}
 :root[data-theme="light"] #tabs .chip.on{background:hsl(var(--h,40) 90% 55%/.16)!important;color:hsl(var(--h,40) 80% 30%)!important;box-shadow:inset 0 0 0 2px hsl(var(--h,40) 90% 55%)!important}
+
+/* ---------- صف السوشيال: جليف أبيض على شيب مليان بتدرّج الهوية من الحافة للحافة ----------
+   التدرّج لازم يمتد على صندوق الحافة (border-box) بمقاس 100% 100% ومن غير تكرار،
+   لأن التكرار كان بيلفّ من أول التدرّج ويبان شريط فاتح تحت وشريط غامق فوق.
+   الوضع الفاتح سايب زي ما هو (الشيب أبيض والجليف الأبيض مش هيبان). */
+:root:not([data-theme="light"]) .socials a.ico{color:#fff;border-color:transparent;background-image:var(--grad);background-size:100% 100%;background-repeat:no-repeat;background-origin:border-box;background-clip:border-box}
+:root:not([data-theme="light"]) .socials a.ico svg,
+:root:not([data-theme="light"]) .socials a.ico-instagram svg,
+:root:not([data-theme="light"]) .socials a.ico-tiktok svg{fill:currentColor}
